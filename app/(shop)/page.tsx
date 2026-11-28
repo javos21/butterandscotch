@@ -44,10 +44,16 @@ export default async function MenuPage() {
           </p>
         )}
 
-        <ul className="mt-5 space-y-1 text-center text-lg font-bold text-olive-ink">
-          <li>{settings.lead_time_days} day lead time</li>
-          <li>Orders close on {formatMonthDay(settings.order_close_date)}</li>
-          <li>Last day for delivery/pickup {formatMonthDay(settings.last_fulfilment_date)}</li>
+        <ul className="mt-5 flex flex-col items-center gap-1 text-center text-sm font-bold text-olive-ink sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-2 sm:text-base">
+          <li className="sm:whitespace-nowrap">
+            {settings.lead_time_days} day lead time
+            <span aria-hidden="true" className="ml-2 hidden text-olive sm:inline">•</span>
+          </li>
+          <li className="sm:whitespace-nowrap">
+            Orders close on {formatMonthDay(settings.order_close_date)}
+            <span aria-hidden="true" className="ml-2 hidden text-olive sm:inline">•</span>
+          </li>
+          <li className="sm:whitespace-nowrap">Last day for delivery/pickup {formatMonthDay(settings.last_fulfilment_date)}</li>
         </ul>
       </div>
 

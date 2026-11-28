@@ -1,74 +1,65 @@
 import Image from "next/image";
 import Link from "next/link";
-import { CommunitySignup } from "@/components/shop/CommunitySignup";
+import { Mail, MessageCircle, Search } from "lucide-react";
+import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/shop/SocialIcons";
 
 const SOCIAL_LINKS = [
-  { label: "Instagram", href: "http://instagram.com/butterandscotchtt" },
-  { label: "TikTok", href: "https://www.tiktok.com/@butterandscotchtt" },
-  { label: "Facebook", href: "https://www.facebook.com/butterscotchtt/" },
+  { label: "Instagram", href: "http://instagram.com/butterandscotchtt", Icon: InstagramIcon },
+  { label: "TikTok", href: "https://www.tiktok.com/@butterandscotchtt", Icon: TikTokIcon },
+  { label: "Facebook", href: "https://www.facebook.com/butterscotchtt/", Icon: FacebookIcon },
 ] as const;
 
 const EMAIL = "butterandscotchtt@gmail.com";
 
+const FOCUS =
+  "rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-holly focus-visible:ring-offset-2 focus-visible:ring-offset-cream";
+
+const SOCIAL_LINK = `inline-flex size-11 items-center justify-center text-olive transition-colors hover:text-crimson-deep ${FOCUS}`;
+
+const CONTACT_LINK = `inline-flex min-h-11 items-center gap-2 text-base font-bold text-olive-ink transition-colors hover:text-crimson-deep ${FOCUS}`;
+
 /**
- * Storefront footer (spec "Footer"): social links, WhatsApp, email, Find my order, and the
- * community box. The WhatsApp link is hidden when no number is set, rather than shown broken.
+ * Storefront footer, a centred sign-off with no panel and no dividers: the logo, the social icons,
+ * the contact links on one line, and the Chaconia Labs credit. The same arrangement holds at every
+ * width; only the contact links change from a stack to a row. The WhatsApp link is hidden when no
+ * number is set.
  */
 export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
   return (
-    <footer className="mt-16 border-t border-olive-line bg-cream">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-8 px-4 py-10">
-        <CommunitySignup />
+    <footer className="mx-auto mt-20 max-w-3xl px-4 pb-10 text-center">
+      <Image src="/brand/logo-red-wide.png" alt="Butter and Scotch" width={471} height={238} className="mx-auto h-12 w-auto" />
 
-        <nav aria-label="Footer" className="flex flex-col items-center gap-4 text-base font-bold text-olive-ink">
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            {SOCIAL_LINKS.map((link) => (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-xl px-2 hover:text-crimson-deep"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-          <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-            {whatsappHref ? (
-              <li>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-xl px-2 hover:text-crimson-deep"
-                >
-                  WhatsApp us
-                </a>
-              </li>
-            ) : null}
-            <li>
-              <a href={`mailto:${EMAIL}`} className="inline-flex min-h-11 items-center rounded-xl px-2 hover:text-crimson-deep">
-                {EMAIL}
-              </a>
-            </li>
-            <li>
-              <Link href="/find-order" className="inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-2 hover:text-crimson-deep">
-                Find my order
-              </Link>
-            </li>
-          </ul>
-        </nav>
+      <ul className="mt-6 flex items-center justify-center gap-2">
+        {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+          <li key={label}>
+            <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={SOCIAL_LINK}>
+              <Icon className="size-5" />
+            </a>
+          </li>
+        ))}
+      </ul>
 
-        <Image src="/brand/logo-red-wide.png" alt="Butter and Scotch" width={471} height={238} className="h-12 w-auto" />
-      </div>
-      <div className="border-t border-olive-line">
-        <p className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-4 text-sm text-olive">
-          Powered by
-          <Image src="/brand/chaconia-labs.png" alt="Chaconia Labs" width={360} height={98} className="h-6 w-auto" />
-        </p>
-      </div>
+      <nav aria-label="Contact" className="mt-8 flex flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-x-8">
+        {whatsappHref ? (
+          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={CONTACT_LINK}>
+            <MessageCircle className="size-5 text-olive" aria-hidden="true" />
+            WhatsApp us
+          </a>
+        ) : null}
+        <a href={`mailto:${EMAIL}`} className={CONTACT_LINK}>
+          <Mail className="size-5 text-olive" aria-hidden="true" />
+          {EMAIL}
+        </a>
+        <Link href="/find-order" className={CONTACT_LINK}>
+          <Search className="size-5 text-olive" aria-hidden="true" />
+          Find my order
+        </Link>
+      </nav>
+
+      <p className="mt-10 flex items-center justify-center gap-2 text-sm text-olive">
+        Powered by
+        <Image src="/brand/chaconia-labs.png" alt="Chaconia Labs" width={360} height={98} className="h-5 w-auto" />
+      </p>
     </footer>
   );
 }
