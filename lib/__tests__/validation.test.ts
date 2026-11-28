@@ -23,8 +23,9 @@ describe("checkoutSchema", () => {
     expect(parsed.broadcastOptIn).toBe(false);
   });
 
-  test("rejects blank allergies", () => {
-    expect(checkoutSchema.safeParse({ ...ok, allergies: "  " }).success).toBe(false);
+  test("saves blank allergies as None", () => {
+    const parsed = checkoutSchema.parse({ ...ok, allergies: "  " });
+    expect(parsed.allergies).toBe("None");
   });
 
   test("rejects when the policy is not accepted", () => {

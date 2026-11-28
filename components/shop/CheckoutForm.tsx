@@ -31,6 +31,8 @@ const DELIVERY_NOTE =
 const ALLERGY_DISCLAIMER =
   "Our kitchen is not allergen free. If you have severe allergies, please contact us before placing your order.";
 const CONFIRMATION_LINE = "Your order will only be confirmed after proof of payment is received.";
+const PAYMENT_POLICY_NOTE =
+  "We want to ensure you get your treats for when you need them, so don't forget that your order is only confirmed once proof of payment is received and confirmed. Orders need a 5 day lead time.";
 
 export type CheckoutFormProps = {
   /** Menu items with an allergen note, named in the allergies help text. */
@@ -180,7 +182,7 @@ export function CheckoutForm({
 
   return (
     <form onSubmit={onSubmit} className="mx-auto max-w-xl space-y-5 px-4 pb-6">
-      <h1 className="pt-2 text-center font-display text-[clamp(2.2rem,8vw,3rem)] leading-tight text-oxblood">Checkout</h1>
+      <h1 className="pt-8 text-center font-display text-[clamp(2.2rem,8vw,3rem)] leading-tight text-oxblood">Checkout</h1>
       <section className="space-y-4 rounded-[22px] border border-olive-line bg-card-cream p-4 sm:p-6">
         <h2 className="font-display text-2xl leading-tight text-crimson-deep">Your basket</h2>
         <ul className="divide-y divide-olive-line">
@@ -356,7 +358,7 @@ export function CheckoutForm({
               </>
             )}
           </div>
-          <Textarea id="allergies" name="allergies" required aria-invalid={!!errors.allergies} value={allergies} onChange={(e) => setAllergies(e.target.value)} />
+          <Textarea id="allergies" name="allergies" aria-invalid={!!errors.allergies} value={allergies} onChange={(e) => setAllergies(e.target.value)} />
           <FieldError message={errors.allergies} />
         </div>
       </section>
@@ -371,6 +373,7 @@ export function CheckoutForm({
 
       <section className="space-y-4 rounded-[22px] border border-olive-line bg-card-cream p-4 sm:p-6">
         <h2 className="font-display text-2xl leading-tight text-crimson-deep">Order policy</h2>
+        <p className="text-[0.9375rem] leading-snug text-olive-ink">{PAYMENT_POLICY_NOTE}</p>
         <div className="max-h-40 overflow-y-auto whitespace-pre-line rounded-[10px] border border-olive-line bg-cream p-3 text-[0.9375rem] text-olive-ink">
           {policyText}
         </div>
@@ -390,7 +393,7 @@ export function CheckoutForm({
       </section>
 
       <section className="space-y-2 rounded-[22px] bg-cream-warm p-4 text-base text-olive-ink sm:p-6">
-        <div className="flex justify-between border-t border-olive-line pt-2 text-xl font-extrabold">
+        <div className="flex justify-between text-xl font-extrabold">
           <span>Total</span>
           <span>{checkoutMoney(subtotalCents)}</span>
         </div>

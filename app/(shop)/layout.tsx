@@ -8,7 +8,7 @@ import { waLink } from "@/lib/phone";
 
 export const dynamic = "force-dynamic";
 
-/** Customer shell: cream header with logo and basket, footer with WhatsApp and order lookup. */
+/** Customer shell: cream header with logo, order lookup and basket, and a sign-off footer. */
 export default async function ShopLayout({ children }: { children: ReactNode }) {
   const settings = await getPublicSettings();
   const whatsappHref = waLink(settings.whatsapp_number);
@@ -18,7 +18,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       <div className="flex flex-1 flex-col bg-cream">
         <SiteHeader whatsappHref={whatsappHref} />
         <div className="flex-1">{children}</div>
-        <SiteFooter whatsappHref={whatsappHref} />
+        <SiteFooter />
       </div>
       <Toaster position="top-center" />
     </CartProvider>

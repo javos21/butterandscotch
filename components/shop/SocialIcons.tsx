@@ -41,6 +41,27 @@ export function FacebookIcon({ className }: IconProps) {
   );
 }
 
+export function WhatsAppIcon({ className }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+      <path
+        d="M9.2 8.3c-.3 3.4 3 6.8 6.5 6.5l.8-1.4-1.9-1.1-.9.9a4.4 4.4 0 0 1-2.4-2.4l.9-.9-1.1-1.9z"
+        strokeWidth={1.5}
+      />
+    </svg>
+  );
+}
+
 export function TikTokIcon({ className }: IconProps) {
   return (
     <svg

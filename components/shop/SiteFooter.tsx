@@ -1,6 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Mail, MessageCircle, Search } from "lucide-react";
+import { Mail } from "lucide-react";
 import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/shop/SocialIcons";
 
 const SOCIAL_LINKS = [
@@ -9,27 +8,25 @@ const SOCIAL_LINKS = [
   { label: "Facebook", href: "https://www.facebook.com/butterscotchtt/", Icon: FacebookIcon },
 ] as const;
 
-const EMAIL = "butterandscotchtt@gmail.com";
+const STORE_EMAIL = "butterandscotchtt@gmail.com";
 
 const FOCUS =
   "rounded-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-holly focus-visible:ring-offset-2 focus-visible:ring-offset-cream";
 
 const SOCIAL_LINK = `inline-flex size-11 items-center justify-center text-olive transition-colors hover:text-crimson-deep ${FOCUS}`;
 
-const CONTACT_LINK = `inline-flex min-h-11 items-center gap-2 text-base font-bold text-olive-ink transition-colors hover:text-crimson-deep ${FOCUS}`;
-
 /**
  * Storefront footer, a centred sign-off with no panel and no dividers: the logo, the social icons,
- * the contact links on one line, and the Chaconia Labs credit. The same arrangement holds at every
- * width; only the contact links change from a stack to a row. The WhatsApp link is hidden when no
- * number is set.
+ * one quiet email line (so checkout and order pages keep a way to get in touch), and the Chaconia
+ * Labs credit. WhatsApp lives in the header menu and the home page's gifting box. Find my order lives
+ * in the header and under the home page's steps.
  */
-export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
+export function SiteFooter() {
   return (
     <footer className="mx-auto mt-20 max-w-3xl px-4 pb-10 text-center">
       <Image src="/brand/logo-red-wide.png" alt="Butter and Scotch" width={471} height={238} className="mx-auto h-12 w-auto" />
 
-      <ul className="mt-6 flex items-center justify-center gap-2">
+      <ul className="mt-5 flex items-center justify-center gap-2">
         {SOCIAL_LINKS.map(({ label, href, Icon }) => (
           <li key={label}>
             <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={SOCIAL_LINK}>
@@ -39,24 +36,15 @@ export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
         ))}
       </ul>
 
-      <nav aria-label="Contact" className="mt-8 flex flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-x-8">
-        {whatsappHref ? (
-          <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className={CONTACT_LINK}>
-            <MessageCircle className="size-5 text-olive" aria-hidden="true" />
-            WhatsApp us
-          </a>
-        ) : null}
-        <a href={`mailto:${EMAIL}`} className={CONTACT_LINK}>
-          <Mail className="size-5 text-olive" aria-hidden="true" />
-          {EMAIL}
-        </a>
-        <Link href="/find-order" className={CONTACT_LINK}>
-          <Search className="size-5 text-olive" aria-hidden="true" />
-          Find my order
-        </Link>
-      </nav>
+      <a
+        href={`mailto:${STORE_EMAIL}`}
+        className={`mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-olive transition-colors hover:text-crimson-deep ${FOCUS}`}
+      >
+        <Mail className="size-4" aria-hidden="true" />
+        {STORE_EMAIL}
+      </a>
 
-      <p className="mt-10 flex items-center justify-center gap-2 text-sm text-olive">
+      <p className="mt-8 flex items-center justify-center gap-2 text-sm text-olive">
         Powered by
         <Image src="/brand/chaconia-labs.png" alt="Chaconia Labs" width={360} height={98} className="h-5 w-auto" />
       </p>

@@ -37,7 +37,7 @@ export const checkoutSchema = z.object({
     }),
   ]),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  allergies: z.string().trim().min(1).max(500),
+  allergies: z.string().trim().max(500).transform((value) => value || "None"),
   broadcastOptIn: z.boolean().default(false),
   acceptPolicy: z.literal(true),
   idempotencyKey: z.string().min(16).max(64),

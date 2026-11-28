@@ -1,5 +1,7 @@
-import { ReceiptText, ShoppingBasket, CalendarCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ReceiptText, ShoppingBasket, CalendarCheck } from "lucide-react";
 import { MenuItemCard } from "@/components/shop/MenuItemCard";
+import { WhatsAppIcon } from "@/components/shop/SocialIcons";
 import { formatMonthDay } from "@/lib/format-date";
 import { getMenu } from "@/lib/data/menu";
 import { getPublicSettings } from "@/lib/data/settings";
@@ -12,7 +14,6 @@ export const dynamic = "force-dynamic";
 export default async function MenuPage() {
   const [menu, settings] = await Promise.all([getMenu(), getPublicSettings()]);
   const whatsappHref = waLink(settings.whatsapp_number, "Hi! I'd like to ask about a larger order.");
-  const dietaryHref = waLink(settings.whatsapp_number, "Hi! I have a special request or dietary concern.");
   const orderQuestionsHref = waLink(settings.whatsapp_number);
   const festive = SEASON.festive;
   const copy = festive ? SEASON : YEAR_ROUND;
@@ -57,54 +58,38 @@ export default async function MenuPage() {
         </ul>
       </div>
 
-      <section aria-labelledby="how-heading" className="mx-auto mt-14 max-w-5xl space-y-6 px-4">
+      <section aria-labelledby="how-heading" className="mx-auto mt-10 max-w-4xl space-y-5 px-4">
         <div className="flex items-center gap-4">
           <span className="h-[1.5px] flex-1 bg-olive" aria-hidden="true" />
-          <h2 id="how-heading" className="text-center font-display text-[clamp(1.75rem,6vw,2.5rem)] leading-[1.1] text-crimson-deep">
+          <h2 id="how-heading" className="text-center font-display text-[clamp(1.5rem,5vw,2.25rem)] leading-[1.1] text-crimson-deep">
             Ordering made easy
           </h2>
           <span className="h-[1.5px] flex-1 bg-olive" aria-hidden="true" />
         </div>
-        <ol className="grid gap-4 sm:grid-cols-3 sm:gap-0 sm:divide-x sm:divide-olive-line">
+        <ol className="grid grid-cols-3 gap-3 sm:gap-6">
           {[
-            { icon: ShoppingBasket, label: "Choose your treats", body: null },
-            { icon: CalendarCheck, label: "Pick a date", body: null },
-            {
-              icon: ReceiptText,
-              label: "Pay to confirm",
-              body: "We want to ensure you get your treats for when you need them, so don't forget that your order is only confirmed once proof of payment is received and confirmed. Orders need a 5 day lead time.",
-            },
-          ].map(({ icon: Icon, label, body }, index) => (
-            <li key={label} className="flex items-start gap-3 sm:justify-center sm:px-3">
-              <Icon className="size-9 shrink-0 text-olive" strokeWidth={1.5} aria-hidden="true" />
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-crimson text-lg font-extrabold text-cream">
+            { icon: ShoppingBasket, label: "Choose your treats" },
+            { icon: CalendarCheck, label: "Pick a date" },
+            { icon: ReceiptText, label: "Pay to confirm" },
+          ].map(({ icon: Icon, label }, index) => (
+            <li key={label} className="flex flex-col items-center gap-2 text-center">
+              <span className="flex size-10 items-center justify-center rounded-full bg-crimson text-lg font-extrabold text-cream">
                 {index + 1}
               </span>
-              <span className="flex flex-col gap-1">
-                <span className="text-lg font-bold leading-tight text-olive-ink">{label}</span>
-                {body ? <span className="text-[0.9375rem] leading-snug text-olive-ink">{body}</span> : null}
-              </span>
+              <Icon className="size-11 text-olive sm:size-14" strokeWidth={1.5} aria-hidden="true" />
+              <span className="text-base font-bold leading-tight text-olive-ink sm:text-xl">{label}</span>
             </li>
           ))}
         </ol>
         <p className="text-center text-[0.9375rem] text-olive-ink">
-          If you have gifting questions, catering needs, specific requests or dietary requirements,{" "}
-          {orderQuestionsHref ? (
-            <a
-              href={orderQuestionsHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
-            >
-              reach out to us
-            </a>
-          ) : (
-            "reach out to us"
-          )}{" "}
-          before you order.
-        </p>
-        <p className="rounded-2xl bg-crimson px-5 py-3.5 text-center text-base font-bold leading-snug text-cream sm:text-lg">
-          Your order is confirmed after payment proof is checked.
+          Already ordered?{" "}
+          <Link
+            href="/find-order"
+            className="inline-flex items-center gap-1 font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
+          >
+            Find my order
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
         </p>
       </section>
 
@@ -131,36 +116,40 @@ export default async function MenuPage() {
               </section>
             ),
           )}
-          <p className="text-center text-[0.9375rem] text-olive-ink">
-            Any special requests or dietary concerns, make sure you{" "}
-            {dietaryHref ? (
-              <a
-                href={dietaryHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
-              >
-                contact us
-              </a>
-            ) : (
-              "contact us"
-            )}{" "}
-            first to ensure we can fulfil it.
-          </p>
         </div>
       ) : null}
 
       {whatsappHref ? (
         <section className="mx-auto mt-8 max-w-5xl px-4">
           <div className="flex flex-col items-center gap-4 rounded-2xl bg-sage-wash px-5 py-5 text-center sm:flex-row sm:justify-between sm:text-left">
-            <h2 className="font-display text-[1.75rem] leading-tight text-crimson-deep">Gifting or catering?</h2>
+            <div className="space-y-1">
+              <h2 className="font-display text-[1.75rem] leading-tight text-crimson-deep">Gifting or catering?</h2>
+              <p className="text-[0.9375rem] text-olive-ink">
+                If you have gifting questions, catering needs, specific requests or dietary requirements,{" "}
+                <br />
+                {orderQuestionsHref ? (
+                  <a
+                    href={orderQuestionsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
+                  >
+                    reach out to us
+                  </a>
+                ) : (
+                  "reach out to us"
+                )}{" "}
+                before you order.
+              </p>
+            </div>
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex min-h-12 items-center justify-center rounded-2xl bg-crimson px-6 text-base font-bold text-cream transition-colors hover:bg-crimson-deep"
+              className="flex min-h-12 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-2xl bg-crimson px-6 text-base font-bold text-cream transition-colors hover:bg-crimson-deep"
             >
-              Ask about a larger order
+              <WhatsAppIcon className="size-5" />
+              WhatsApp us
             </a>
           </div>
         </section>

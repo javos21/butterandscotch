@@ -473,17 +473,14 @@ describe("createOrder", () => {
     expect(insertOrder).not.toHaveBeenCalled();
   });
 
-  test("blank allergies is refused against the allergies field", async () => {
+  test("blank allergies is saved as None", async () => {
     const { repo, insertOrder } = fakeRepo();
     const { deps } = fakeEmail();
 
-    const result = await createOrder(checkout({ allergies: "   " }), { repo, email: deps, now: () => NOW });
+    await createOrder(checkout({ allergies: "   " }), { repo, email: deps, now: () => NOW });
 
-    expect(result).toEqual({
-      field: "allergies",
-      error: "Please tell us about any allergies, or type None.",
-    });
-    expect(insertOrder).not.toHaveBeenCalled();
+    const [order] = insertOrder.mock.calls[0];
+    expect(order.allergies).toBe("None");
   });
 
   test("a 10-digit number without a country code is refused against the phone field", async () => {

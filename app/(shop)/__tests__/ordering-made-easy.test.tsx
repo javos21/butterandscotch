@@ -38,9 +38,8 @@ describe("home page Ordering made easy", () => {
     expect(html).toContain(">Pick a date<");
     expect(html).toContain(">Pay to confirm<");
     expect(html).not.toContain(">See your total<");
-    expect(html).toContain(
-      "We want to ensure you get your treats for when you need them, so don't forget that your order is only confirmed once proof of payment is received and confirmed. Orders need a 5 day lead time.",
-    );
+    expect(html).not.toContain("We want to ensure you get your treats");
+    expect(html).not.toContain("Your order is confirmed after payment proof is checked.");
     expect(html).not.toContain("Delivery fee included before checkout");
   });
 
