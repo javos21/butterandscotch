@@ -53,7 +53,7 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string | null }) {
             width={471}
             height={238}
             priority
-            className="h-16 w-auto brightness-0 invert sm:h-20"
+            className="h-12 w-auto brightness-0 invert sm:h-14"
           />
         </Link>
 
