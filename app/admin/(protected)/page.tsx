@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { CalendarClock, ChevronRight, Hourglass, PackageCheck, ReceiptText, type LucideIcon } from "lucide-react";
 import { HomeCalendar } from "@/components/admin/HomeCalendar";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -10,13 +10,17 @@ import { trinidadToday } from "@/lib/dates";
 import { formatFulfilDate } from "@/lib/format-date";
 import { cn } from "@/lib/utils";
 
-type Tone = "urgent" | "attention" | "progress" | "neutral";
+type Tone = "violet" | "blue" | "amber" | "green";
 
-const TONE_CLASS: Record<Tone, string> = {
-  urgent: "bg-status-danger-bg text-status-danger",
-  attention: "bg-status-warning-bg text-status-warning",
-  progress: "bg-status-progress-bg text-status-progress",
-  neutral: "bg-status-neutral-bg text-status-neutral",
+/**
+ * Home tile colours (ADMIN-DESIGN.md 2.5). With work waiting, the tile is the solid colour with
+ * white text. With a count of zero it is a white card and only the icon circle keeps the colour.
+ */
+const TONE: Record<Tone, { solid: string; circle: string }> = {
+  violet: { solid: "bg-status-progress text-white", circle: "bg-status-progress-bg text-status-progress" },
+  blue: { solid: "bg-status-info text-white", circle: "bg-status-info-bg text-status-info" },
+  amber: { solid: "bg-status-warning text-white", circle: "bg-status-warning-bg text-status-warning" },
+  green: { solid: "bg-status-success text-white", circle: "bg-status-success-bg text-status-success" },
 };
 
 function itemSummary(items: HomeOrder["items"]): string {
@@ -37,52 +41,77 @@ export default async function AdminHomePage({
   const selectedDate = parseDate(typeof params.date === "string" ? params.date : undefined);
   const home = await getHomeData(today, monthStart, selectedDate);
 
-  const tiles: { key: string; href: string; count: number; label: string; tone: Tone }[] = [
+  const tiles: { key: string; href: string; count: number; label: string; tone: Tone; icon: LucideIcon }[] = [
     {
       key: "proofs",
       href: "/admin/payments",
       count: home.tiles.proofsToCheck,
-      label: "Payment proofs to check",
-      tone: "urgent",
+      label: "Proofs to check",
+      tone: "violet",
+      icon: ReceiptText,
     },
     {
-      key: "complete",
-      href: "/admin/orders?status=ready",
-      count: home.tiles.readyToComplete,
-      label: "Orders to mark complete",
-      tone: "progress",
+      key: "awaiting",
+      href: "/admin/orders?status=awaiting_payment",
+      count: home.tiles.awaitingPayment,
+      label: "Awaiting payment",
+      tone: "blue",
+      icon: Hourglass,
     },
     {
       key: "today",
       href: `/admin/orders?date=${today}&status=open`,
       count: home.tiles.ordersToday,
-      label: "Orders due today",
-      tone: "neutral",
+      label: "Due today",
+      tone: "amber",
+      icon: CalendarClock,
+    },
+    {
+      key: "complete",
+      href: "/admin/orders?status=ready",
+      count: home.tiles.readyToComplete,
+      label: "Ready to complete",
+      tone: "green",
+      icon: PackageCheck,
     },
   ];
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Home</h1>
+      <h1 className="text-xl font-bold">Home</h1>
 
-      <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {tiles.map((tile) => (
-          <li key={tile.key}>
-            <Link
-              href={tile.href}
-              className={cn(
-                "flex h-full min-h-32 flex-col justify-between gap-3 rounded-lg p-4 hover:opacity-90",
-                tile.count > 0 ? TONE_CLASS[tile.tone] : "bg-card text-muted-foreground",
-              )}
-            >
-              <span className="flex items-center justify-between gap-2 text-sm font-medium">
-                {tile.label}
-                <ChevronRight className="size-4 shrink-0" aria-hidden="true" />
-              </span>
-              <span className="text-4xl font-semibold tabular-nums">{tile.count}</span>
-            </Link>
-          </li>
-        ))}
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {tiles.map((tile) => {
+          const active = tile.count > 0;
+          const Icon = tile.icon;
+          return (
+            <li key={tile.key}>
+              <Link
+                href={tile.href}
+                className={cn(
+                  "flex h-full min-h-36 flex-col justify-between gap-4 rounded-2xl p-4 transition-[filter] hover:brightness-95 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none",
+                  active ? TONE[tile.tone].solid : "border bg-card text-foreground shadow-xs",
+                )}
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span
+                    className={cn(
+                      "flex size-10 shrink-0 items-center justify-center rounded-full",
+                      active ? "bg-white/20 text-white" : TONE[tile.tone].circle,
+                    )}
+                  >
+                    <Icon className="size-5" aria-hidden="true" />
+                  </span>
+                  <ChevronRight className="size-4 shrink-0 opacity-80" aria-hidden="true" />
+                </span>
+                <span className="space-y-0.5">
+                  <span className="block text-4xl font-bold leading-none tabular-nums">{tile.count}</span>
+                  <span className="block text-sm font-medium">{tile.label}</span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
       <HomeCalendar

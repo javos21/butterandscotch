@@ -1,16 +1,39 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Store, Truck } from "lucide-react";
+import { DueDate } from "@/components/admin/DueDate";
 import { OrderFilters, ORDER_FILTERS, ordersHref, type OrderFilterValue } from "@/components/admin/OrderFilters";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listOrders } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/require-staff";
-import { isIsoDate } from "@/lib/dates";
-import { formatFulfilDate } from "@/lib/format-date";
+import { isIsoDate, trinidadToday } from "@/lib/dates";
 import { formatMoney } from "@/lib/money";
+import type { OrderStatus } from "@/lib/order-status";
+import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 25;
+
+/** Statuses where the customer has paid and staff confirmed it. */
+const PAID: OrderStatus[] = ["confirmed", "ready", "completed"];
+
+function FulfilmentType({ fulfilment }: { fulfilment: string }) {
+  const delivery = fulfilment === "delivery";
+  const Icon = delivery ? Truck : Store;
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+      {delivery ? "Delivery" : "Pickup"}
+    </span>
+  );
+}
+
+/** Total in green once paid, struck through when cancelled, plain otherwise. */
+function totalClass(status: OrderStatus): string {
+  if (status === "cancelled") return "text-muted-foreground line-through";
+  if (PAID.includes(status)) return "text-status-success";
+  return "text-foreground";
+}
 
 type SearchParams = { status?: string; q?: string; date?: string; page?: string };
 
@@ -33,6 +56,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const filter = ORDER_FILTERS.find((f) => f.value === status);
   const emptyText = q ? `No orders match "${q}"` : (filter?.empty ?? "No orders");
+  const today = trinidadToday(new Date());
 
   return (
     <div className="space-y-5">
@@ -49,18 +73,20 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               <li key={row.id}>
                 <Link
                   href={`/admin/orders/${row.id}`}
-                  className="block min-h-11 rounded-lg border bg-card px-4 py-3 hover:bg-muted"
+                  className="block min-h-11 rounded-xl border bg-card px-4 py-3 shadow-xs hover:bg-muted"
                 >
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block font-medium">{row.orderNumber}</span>
-                      <span className="block truncate text-sm text-muted-foreground">{row.customerName}</span>
+                      <span className="block font-semibold text-primary tabular-nums">{row.orderNumber}</span>
+                      <span className="block truncate font-medium">{row.customerName}</span>
                     </span>
                     <StatusBadge status={row.status} />
                   </span>
-                  <span className="mt-2 flex flex-wrap justify-between gap-x-3 text-sm text-muted-foreground">
-                    <span>{formatFulfilDate(row.fulfilDate)}</span>
-                    <span className="font-medium text-foreground tabular-nums">{formatMoney(row.totalCents)}</span>
+                  <span className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+                    <DueDate date={row.fulfilDate} status={row.status} today={today} />
+                    <span className={cn("font-semibold tabular-nums", totalClass(row.status))}>
+                      {formatMoney(row.totalCents)}
+                    </span>
                   </span>
                 </Link>
               </li>
@@ -81,19 +107,29 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={row.id}>
-                    <TableCell className="font-medium">
+                  // The order number link is stretched over the whole row, so any cell opens the order.
+                  <TableRow
+                    key={row.id}
+                    className="relative cursor-pointer hover:bg-muted has-[a:focus-visible]:bg-muted"
+                  >
+                    <TableCell className="font-semibold">
                       <Link
                         href={`/admin/orders/${row.id}`}
-                        className="inline-flex min-h-11 items-center underline-offset-4 hover:underline"
+                        className="inline-flex min-h-11 items-center text-primary tabular-nums after:absolute after:inset-0 after:content-[''] focus-visible:underline focus-visible:outline-none"
                       >
                         {row.orderNumber}
                       </Link>
                     </TableCell>
-                    <TableCell>{row.customerName}</TableCell>
-                    <TableCell>{formatFulfilDate(row.fulfilDate)}</TableCell>
-                    <TableCell className="capitalize">{row.fulfilment}</TableCell>
-                    <TableCell className="text-right tabular-nums">{formatMoney(row.totalCents)}</TableCell>
+                    <TableCell className="font-medium">{row.customerName}</TableCell>
+                    <TableCell>
+                      <DueDate date={row.fulfilDate} status={row.status} today={today} />
+                    </TableCell>
+                    <TableCell>
+                      <FulfilmentType fulfilment={row.fulfilment} />
+                    </TableCell>
+                    <TableCell className={cn("text-right font-semibold tabular-nums", totalClass(row.status))}>
+                      {formatMoney(row.totalCents)}
+                    </TableCell>
                     <TableCell>
                       <StatusBadge status={row.status} />
                     </TableCell>

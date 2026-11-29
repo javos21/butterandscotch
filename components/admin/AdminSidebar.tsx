@@ -49,14 +49,10 @@ export function AdminSidebar({
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" asChild>
-              <Link href="/admin">
-                <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
-                  B
-                </span>
-                <span className="grid flex-1 text-left leading-tight">
-                  <span className="truncate text-sm font-semibold">Butter &amp; Scotch</span>
-                  <span className="truncate text-xs text-muted-foreground">Admin</span>
-                </span>
+              <Link href="/admin" className="h-auto justify-center py-1">
+                {/* Black wordmark from logos/. Static asset, so next/image is not used. */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/brand/logo-black.png" alt="Butter and Scotch" className="h-[84px] w-auto object-contain" />
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -65,7 +61,7 @@ export function AdminSidebar({
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Manage</SidebarGroupLabel>
+          <SidebarGroupLabel>Admin</SidebarGroupLabel>
           <SidebarGroupContent>
             <nav aria-label="Admin">
               <SidebarMenu>

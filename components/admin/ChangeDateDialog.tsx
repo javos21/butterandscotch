@@ -109,7 +109,7 @@ export function ChangeDateDialog({
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setOpen(false)} disabled={isPending}>
               Keep current date
             </Button>
-            <Button type="submit" className="min-h-11 gap-2" disabled={isPending}>
+            <Button type="submit" variant="success" className="min-h-11 gap-2" disabled={isPending}>
               {isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
               Change date
             </Button>

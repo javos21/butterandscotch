@@ -97,8 +97,9 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-young-serif), Georgia, serif;
+  /* Read at runtime through --app-font-*, so the admin theme can swap the font (see .admin-theme). */
+  --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
   --color-cream: var(--cream);
   --color-card-cream: var(--card-cream);
   --color-cream-warm: var(--cream-warm);
@@ -206,69 +207,85 @@
 }
 
 /*
- * Admin theme. Neutral zinc with the brand red accent, light only, system sans.
+ * Admin theme (ADMIN-DESIGN.md). High-contrast operations dashboard: grey canvas, white cards,
+ * near-black text, blue primary, green confirm, red destructive. Light only. Inter.
  * The tokens are set on the wrapper and again on :root while the wrapper is on the page,
  * so portaled UI (dialogs, menus, selects, toasts) rendered under <body> picks them up too.
+ * --font-inter is set on :root by app/admin/layout.tsx.
  */
+/* Storefront fonts (DESIGN.md §3). The admin theme overrides both below. */
+:root {
+  --app-font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --app-font-display: var(--font-young-serif), Georgia, serif;
+}
+
 .admin-theme,
 :root:has(.admin-theme) {
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
-  --font-display: ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --app-font-display: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: #8b1e1e;
+  --background: #f3f5f9;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #1d4ed8;
   --primary-foreground: #ffffff;
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: #8b1e1e;
-  --radius: 0.625rem;
+  --secondary: #f1f5f9;
+  --secondary-foreground: #0b1220;
+  --muted: #f1f5f9;
+  --muted-foreground: #475569;
+  --accent: #f1f5f9;
+  --accent-foreground: #0b1220;
+  --destructive: #b91c1c;
+  --border: #e2e8f0;
+  --input: #64748b;
+  --ring: #1d4ed8;
+  --radius: 0.75rem;
 
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: #8b1e1e;
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: #8b1e1e;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b1220;
+  --sidebar-primary: #1d4ed8;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eff4ff;
+  --sidebar-accent-foreground: #1d4ed8;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: #1d4ed8;
 
-  --chart-1: #8b1e1e;
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-1: #1d4ed8;
+  --chart-2: #15803d;
+  --chart-3: #b45309;
+  --chart-4: #6d28d9;
+  --chart-5: #b91c1c;
 
-  /* Status pairs: text on tint. Each text color meets 4.5:1 on its tint. */
-  --status-warning: oklch(0.473 0.137 46.201);
-  --status-warning-bg: oklch(0.962 0.059 95.617);
-  --status-info: oklch(0.457 0.24 277.023);
-  --status-info-bg: oklch(0.962 0.018 272.314);
-  --status-progress: oklch(0.491 0.27 292.581);
-  --status-progress-bg: oklch(0.969 0.016 293.756);
-  --status-success: oklch(0.448 0.119 151.328);
-  --status-success-bg: oklch(0.962 0.044 156.743);
-  --status-neutral: oklch(0.442 0.017 285.786);
-  --status-neutral-bg: oklch(0.967 0.001 286.375);
-  --status-danger: oklch(0.505 0.213 27.518);
-  --status-danger-bg: oklch(0.971 0.013 17.38);
+  /*
+   * Status hues. The solid colour is used as text on its tint (pills) and as a fill under white
+   * text (Home tiles, the success button). Each solid meets 4.5:1 on its tint and on white.
+   */
+  --status-warning: #b45309;
+  --status-warning-bg: #fef3c7;
+  --status-info: #1d4ed8;
+  --status-info-bg: #dbeafe;
+  --status-progress: #6d28d9;
+  --status-progress-bg: #ede9fe;
+  --status-success: #15803d;
+  --status-success-bg: #dcfce7;
+  --status-neutral: #334155;
+  --status-neutral-bg: #f1f5f9;
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fee2e2;
 
   color-scheme: light;
 }
 
 body:has(.admin-theme) {
   background-color: var(--background);
+}
+
+/* Admin outline buttons get a visible edge (ADMIN-DESIGN.md 2.6), not the decorative border. */
+:root:has(.admin-theme) [data-slot="button"][data-variant="outline"] {
+  border-color: var(--input);
 }
 
 @theme inline {

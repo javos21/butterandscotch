@@ -75,6 +75,8 @@ export type HomeTiles = {
   readyToComplete: number;
   /** Live orders due today. */
   ordersToday: number;
+  /** Orders placed but not yet paid (no proof uploaded). */
+  awaitingPayment: number;
 };
 
 export type HomeOrder = {
@@ -104,9 +106,10 @@ export async function getHomeData(
   selectedDate: string | null,
 ): Promise<HomeData> {
   const db = createAdminSupabase();
-  const [counts, ready, dueToday, month] = await Promise.all([
+  const [counts, ready, awaiting, dueToday, month] = await Promise.all([
     getAdminCounts(),
     db.from("orders").select("id", { count: "exact", head: true }).eq("status", "ready"),
+    db.from("orders").select("id", { count: "exact", head: true }).eq("status", "awaiting_payment"),
     db
       .from("orders")
       .select("id", { count: "exact", head: true })
@@ -123,6 +126,7 @@ export async function getHomeData(
       .order("order_number", { ascending: true }),
   ]);
   if (ready.error) throw new Error(ready.error.message);
+  if (awaiting.error) throw new Error(awaiting.error.message);
   if (dueToday.error) throw new Error(dueToday.error.message);
   if (month.error) throw new Error(month.error.message);
 
@@ -152,6 +156,7 @@ export async function getHomeData(
       proofsToCheck: counts.proofsToCheck,
       readyToComplete: ready.count ?? 0,
       ordersToday: dueToday.count ?? 0,
+      awaitingPayment: awaiting.count ?? 0,
     },
     countsByDate,
     dayOrders,
