@@ -32,7 +32,10 @@ function heroList() {
   return { get: () => getHeroPhotos(), set: (urls: string[]) => setHeroPhotos(urls) };
 }
 
-/** Message for a hero photo list that cannot be read because the settings row is missing. */
+/**
+ * Message for a hero photo list that cannot be read. getHeroPhotos throws rather than returning
+ * null, so a missing settings row surfaces as SAVE_FAILED_ERROR via saveHeroPhotos.
+ */
 const HERO_NOT_FOUND = "Settings couldn't be loaded. Refresh the page.";
 
 /** Turns an unexpected throw (e.g. the database is down) into a message the owner can see. */

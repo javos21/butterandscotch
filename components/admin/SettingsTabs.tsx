@@ -14,7 +14,7 @@ const TAB_META: Record<SettingsTab, { label: string; icon: LucideIcon }> = {
 };
 
 /**
- * Settings grouped into four tabs. The active tab is kept in the URL (?tab=) so a reload or a
+ * Settings grouped into five tabs. The active tab is kept in the URL (?tab=) so a reload or a
  * shared link lands on the same tab, without a server round trip on every switch.
  */
 export function SettingsTabs({
@@ -44,7 +44,7 @@ export function SettingsTabs({
             <TabsTrigger
               key={value}
               value={value}
-              className="min-h-11 flex-col gap-1 px-1 text-xs data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:flex-row sm:gap-2 sm:text-sm"
+              className="min-h-11 flex-col gap-1 px-1 text-center text-xs leading-tight whitespace-normal sm:whitespace-nowrap data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm sm:flex-row sm:gap-2 sm:text-sm"
             >
               <Icon aria-hidden="true" />
               {label}
