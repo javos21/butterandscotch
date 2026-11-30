@@ -11,6 +11,7 @@ import { SettingsTabs } from "@/components/admin/SettingsTabs";
 import { loadSettingsAdmin } from "@/lib/admin/settings-repo";
 import { parseSettingsTab } from "@/lib/admin/settings-tabs";
 import { requireStaff } from "@/lib/auth/require-staff";
+import { HeroPhotos } from "./HeroPhotos";
 
 export default async function AdminSettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   await requireStaff();
@@ -39,7 +40,7 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
               <PolicySection settings={settings} />
             </>
           ),
-          home: <></>,
+          home: <HeroPhotos urls={settings.hero_photo_urls} />,
           pickup: <PickupSection settings={settings} />,
           payment: <BankSection settings={settings} />,
           contact: <ContactSection settings={settings} />,
