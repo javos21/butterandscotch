@@ -1,4 +1,4 @@
-import { EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
 import type { OrderReceivedData } from "@/lib/email/types";
 import { formatMoney } from "@/lib/money";
 
@@ -55,9 +55,7 @@ export default function OrderReceived({
         <strong>Your order is not confirmed until we receive and check your payment.</strong>
       </p>
 
-      <p>
-        <a href={`${siteUrl()}/order/${token}`}>View your order</a>
-      </p>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );
 }

@@ -1,4 +1,4 @@
-import { EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
 import type { OrderCancelledData } from "@/lib/email/types";
 
 export default function OrderCancelled({
@@ -14,9 +14,7 @@ export default function OrderCancelled({
       <p>
         <strong>Reason:</strong> {reason}
       </p>
-      <p>
-        <a href={`${siteUrl()}/order/${token}`}>View your order</a>
-      </p>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );
 }

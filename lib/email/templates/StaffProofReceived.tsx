@@ -1,4 +1,4 @@
-import { EmailLayout } from "@/lib/email/layout";
+import { EmailButton, EmailLayout } from "@/lib/email/layout";
 import type { StaffProofReceivedData } from "@/lib/email/types";
 import { formatMoney } from "@/lib/money";
 
@@ -17,9 +17,7 @@ export default function StaffProofReceived({
         <li>Total: {formatMoney(totalCents)}</li>
       </ul>
       <p>Please check the bank transfer and confirm or reject the payment.</p>
-      <p>
-        <a href={adminUrl}>Open the order</a>
-      </p>
+      <EmailButton href={adminUrl}>Open the order</EmailButton>
     </EmailLayout>
   );
 }
