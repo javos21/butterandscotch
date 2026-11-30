@@ -9,10 +9,13 @@ import { cn } from "@/lib/utils";
 export function PriceTag({
   item,
   size = "card",
+  inline = false,
   className,
 }: {
   item: Pick<Item, "price_cents" | "unit_label">;
   size?: "card" | "page";
+  /** Puts the unit on the same line as the price, to the right of TTD. */
+  inline?: boolean;
   className?: string;
 }) {
   const unit = item.unit_label.trim();
@@ -22,7 +25,13 @@ export function PriceTag({
   const currency = size === "page" ? "text-base sm:text-lg" : "text-sm";
 
   return (
-    <div className={cn("flex flex-col items-start gap-0 text-crimson-deep", className)}>
+    <div
+      className={cn(
+        inline ? "flex flex-wrap items-baseline gap-x-2 gap-y-0.5" : "flex flex-col items-start gap-0",
+        "text-crimson-deep",
+        className,
+      )}
+    >
       <p className="flex items-baseline gap-2 leading-none">
         <span className={cn("font-extrabold tabular-nums tracking-tight", big)}>
           <span aria-hidden="true">$</span>

@@ -28,37 +28,38 @@ async function renderHome() {
   return decode(renderToStaticMarkup(await MenuPage()));
 }
 
-describe("home page Ordering made easy", () => {
-  it("uses the revised heading, steps and copy", async () => {
+describe("home page dates line", () => {
+  it("shows the key dates with full sentences for screen readers", async () => {
     const html = await renderHome();
 
-    expect(html).toContain("Ordering made easy");
-    expect(html).toContain(">Choose your treats<");
-    expect(html).not.toContain("Choose your bakes");
-    expect(html).toContain(">Pick a date<");
-    expect(html).toContain(">Pay to confirm<");
-    expect(html).not.toContain(">See your total<");
-    expect(html).not.toContain("We want to ensure you get your treats");
-    expect(html).not.toContain("Your order is confirmed after payment proof is checked.");
-    expect(html).not.toContain("Delivery fee included before checkout");
+    expect(html).toContain(">5 days<");
+    expect(html).toContain(">Dec 16<");
+    expect(html).toContain(">Dec 23<");
+    expect(html).toContain("Orders close on December 16th");
+    expect(html).toContain("Last day for delivery/pickup December 23rd");
   });
 
-  it("links the gifting line to WhatsApp", async () => {
+  it("drops the old panels and keeps Find my order out of the line", async () => {
     const html = await renderHome();
 
-    expect(html.replace(/<[^>]+>/g, "")).toContain(
-      "If you have gifting questions, catering needs, specific requests or dietary requirements, reach out to us before you order.",
-    );
-    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567"[^>]*>reach out to us<\/a>/);
+    expect(html).not.toContain("Ordering made easy");
+    expect(html).not.toContain("Find my order");
   });
 
-  it("sits above the menu section", async () => {
+  it("links gifting or catering to WhatsApp", async () => {
     const html = await renderHome();
 
-    const how = html.indexOf('id="how-heading"');
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Gifting or catering?");
+    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*WhatsApp us<\/a>/);
+  });
+
+  it("links the hero button to the menu, which follows the dates line", async () => {
+    const html = await renderHome();
+
+    expect(html).toMatch(/<a [^>]*href="#menu"[^>]*>View our menu/);
+    const dates = html.indexOf('aria-label="Key dates"');
     const menu = html.indexOf('id="menu"');
-    expect(how).toBeGreaterThan(-1);
-    expect(menu).toBeGreaterThan(-1);
-    expect(how).toBeLessThan(menu);
+    expect(dates).toBeGreaterThan(-1);
+    expect(dates).toBeLessThan(menu);
   });
 });

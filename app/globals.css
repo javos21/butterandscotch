@@ -183,6 +183,12 @@
   html {
     @apply font-sans;
   }
+  /* In-page jumps such as the hero's "View our menu" glide instead of snapping. */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   ::selection {
     background-color: var(--crimson);
     color: var(--cream);
