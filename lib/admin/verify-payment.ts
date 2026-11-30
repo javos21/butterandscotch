@@ -235,7 +235,15 @@ export async function verifyPayment(
  * against order_confirmed and no email goes out, since its subject promises an attachment.
  * Returns true when the email did not go out.
  */
-async function sendReceiptEmail(deps: VerifyPaymentDeps, order: ReviewOrder): Promise<boolean> {
+export type ReceiptEmailDeps = {
+  repo: Pick<PaymentReviewRepo, "getWhatsappNumber">;
+  email: EmailDeps;
+  now: () => Date;
+  renderPdf: (data: ReceiptData) => Promise<Buffer>;
+};
+
+/** Shared with manual orders' Mark paid, so both send the same receipt email. */
+export async function sendReceiptEmail(deps: ReceiptEmailDeps, order: ReviewOrder): Promise<boolean> {
   let pdf: Buffer;
   try {
     const whatsappNumber = await deps.repo.getWhatsappNumber();

@@ -41,7 +41,18 @@ export type OrderView = {
   totalCents: number;
   /** Bank details to pay into. Set only while the customer can still pay. */
   bank: BankDetails | null;
+  /** Website orders only. Manual orders are paid by transfer and confirmed by staff, never by proof. */
   canUploadProof: boolean;
+  /** A manual order created by staff (custom or catering). */
+  manual: {
+    /** Money the owner has logged so far, oldest first. Notes are staff-only and never included. */
+    parts: { receivedOn: string; amountCents: number }[];
+    paidCents: number;
+    balanceCents: number;
+    paidInFull: boolean;
+    /** The invoice is downloadable for any manual order that is not cancelled. */
+    invoiceAvailable: boolean;
+  } | null;
   /** The most recent payment proof, or null if none was uploaded. */
   latestPayment: OrderViewPayment | null;
   /** Pickup location and hours. Set only for a pickup order that is confirmed, ready or completed. */
@@ -53,7 +64,7 @@ export type OrderView = {
 export async function getOrderView(token: string): Promise<OrderView | null> {
   const { data, error } = await createAdminSupabase()
     .from("orders")
-    .select("*, order_items(*), payments(*)")
+    .select("*, order_items(*), payments(*), part_payments(*)")
     .eq("access_token", token)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -62,8 +73,27 @@ export async function getOrderView(token: string): Promise<OrderView | null> {
   const status = data.status as OrderStatus;
   const fulfilment = data.fulfilment as OrderView["fulfilment"];
   const settings = await getPublicSettings();
-  const canUploadProof = paymentOpen(status);
-  const bank = canUploadProof ? await getBankDetails() : null;
+  const isManual = data.source === "manual";
+  const canUploadProof = paymentOpen(status) && !isManual;
+  // Bank details are needed to pay whether or not a proof can be uploaded.
+  const bank = paymentOpen(status) ? await getBankDetails() : null;
+
+  const manual = isManual
+    ? (() => {
+        const parts = [...data.part_payments]
+          .sort((a, b) => a.received_on.localeCompare(b.received_on) || a.created_at.localeCompare(b.created_at))
+          .map((part) => ({ receivedOn: part.received_on, amountCents: part.amount_cents }));
+        const paidCents = parts.reduce((sum, part) => sum + part.amountCents, 0);
+        const paidInFull = status === "confirmed" || status === "ready" || status === "completed";
+        return {
+          parts,
+          paidCents,
+          balanceCents: paidInFull ? 0 : Math.max(0, data.total_cents - paidCents),
+          paidInFull,
+          invoiceAvailable: status !== "cancelled",
+        };
+      })()
+    : null;
 
   const latest =
     [...data.payments].sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
@@ -97,6 +127,7 @@ export async function getOrderView(token: string): Promise<OrderView | null> {
     totalCents: data.total_cents,
     bank,
     canUploadProof,
+    manual,
     latestPayment: latest
       ? {
           status: latest.status as OrderViewPayment["status"],

@@ -31,6 +31,7 @@ function fakeOrder(overrides: Partial<ProofOrder> = {}): ProofOrder {
     customer_name: "Asha Mohan",
     email: "asha@example.test",
     status: "awaiting_payment",
+    source: "website",
     total_cents: TOTAL,
     payments: [],
     ...overrides,

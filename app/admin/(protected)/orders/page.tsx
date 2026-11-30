@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Store, Truck } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Store, Truck } from "lucide-react";
 import { DueDate } from "@/components/admin/DueDate";
+import { ManualPill } from "@/components/admin/ManualPill";
 import { OrderFilters, ORDER_FILTERS, ordersHref, type OrderFilterValue } from "@/components/admin/OrderFilters";
 import { StatusBadge } from "@/components/admin/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -60,7 +61,15 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
 
   return (
     <div className="space-y-5">
-      <h1 className="text-xl font-semibold">Orders</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-xl font-bold">Orders</h1>
+        <Button variant="default" className="min-h-11 gap-2" asChild>
+          <Link href="/admin/orders/new">
+            <Plus className="size-4" aria-hidden="true" />
+            New order
+          </Link>
+        </Button>
+      </div>
 
       <OrderFilters active={status} q={q} date={date} />
 
@@ -77,7 +86,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 >
                   <span className="flex items-start justify-between gap-3">
                     <span className="min-w-0">
-                      <span className="block font-semibold text-primary tabular-nums">{row.orderNumber}</span>
+                      <span className="flex items-center gap-2 font-semibold text-primary tabular-nums">
+                        {row.orderNumber}
+                        {row.source === "manual" ? <ManualPill /> : null}
+                      </span>
                       <span className="block truncate font-medium">{row.customerName}</span>
                     </span>
                     <StatusBadge status={row.status} />
@@ -115,9 +127,10 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     <TableCell className="font-semibold">
                       <Link
                         href={`/admin/orders/${row.id}`}
-                        className="inline-flex min-h-11 items-center text-primary tabular-nums after:absolute after:inset-0 after:content-[''] focus-visible:underline focus-visible:outline-none"
+                        className="inline-flex min-h-11 items-center gap-2 text-primary tabular-nums after:absolute after:inset-0 after:content-[''] focus-visible:underline focus-visible:outline-none"
                       >
                         {row.orderNumber}
+                        {row.source === "manual" ? <ManualPill /> : null}
                       </Link>
                     </TableCell>
                     <TableCell className="font-medium">{row.customerName}</TableCell>

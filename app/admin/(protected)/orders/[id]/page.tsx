@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import {
   ChevronLeft,
   Clock,
+  FileText,
   Download,
   Mail,
   MapPin,
@@ -18,6 +19,8 @@ import {
 import { CancelOrderDialog } from "@/components/admin/CancelOrderDialog";
 import { ChangeDateDialog } from "@/components/admin/ChangeDateDialog";
 import { DueDate, dueState } from "@/components/admin/DueDate";
+import { ManualMarkPaidCard, ManualPaymentsCard } from "@/components/admin/ManualPaymentControls";
+import { ManualPill } from "@/components/admin/ManualPill";
 import { OrderNextStep } from "@/components/admin/OrderActionsBar";
 import { ProofReviewCard } from "@/components/admin/ProofReviewCard";
 import { RequestProofAgainButton } from "@/components/admin/RequestProofAgainButton";
@@ -192,6 +195,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
         <CardHeader>
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             <h1 className="text-xl font-bold tabular-nums">{order.orderNumber}</h1>
+            {order.source === "manual" ? <ManualPill /> : null}
             <StatusBadge status={order.status} />
           </div>
           {isOpen ? (
@@ -247,6 +251,8 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </div>
         </CardContent>
       </Card>
+
+      {order.source === "manual" ? <ManualMarkPaidCard orderId={order.id} status={order.status} /> : null}
 
       <OrderNextStep orderId={order.id} status={order.status} />
 
@@ -308,6 +314,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </dl>
         </CardContent>
       </Card>
+
+      {order.source === "manual" ? (
+        <ManualPaymentsCard
+          orderId={order.id}
+          status={order.status}
+          totalCents={order.totalCents}
+          parts={order.partPayments}
+          today={today}
+        />
+      ) : null}
 
       {/* Items, allergies, notes and money. */}
       <Card>
@@ -390,6 +406,15 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
               </dd>
             </div>
           </dl>
+
+          {order.source === "manual" && order.status !== "cancelled" ? (
+            <Button variant="outline" className="min-h-11 w-full gap-2" asChild>
+              <a href={`/admin/orders/${order.id}/invoice`}>
+                <FileText className="size-4" aria-hidden="true" />
+                Download invoice
+              </a>
+            </Button>
+          ) : null}
 
           {RECEIPT_STATUSES.includes(order.status) ? (
             <Button variant="outline" className="min-h-11 w-full gap-2" asChild>

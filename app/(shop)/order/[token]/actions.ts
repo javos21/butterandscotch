@@ -67,7 +67,7 @@ function buildProofRepo(): ProofRepo {
     async getOrderByToken(token): Promise<ProofOrder | null> {
       const { data, error } = await db
         .from("orders")
-        .select("id, order_number, access_token, customer_name, email, status, total_cents, payments(id, status, amount_cents, reference, receipt_path, reject_reason)")
+        .select("id, order_number, access_token, customer_name, email, status, source, total_cents, payments(id, status, amount_cents, reference, receipt_path, reject_reason)")
         .eq("access_token", token)
         .maybeSingle();
       if (error) throw new Error(error.message);
@@ -80,6 +80,7 @@ function buildProofRepo(): ProofRepo {
         customer_name: data.customer_name,
         email: data.email,
         status: data.status as OrderStatus,
+        source: data.source as "website" | "manual",
         total_cents: data.total_cents,
         payments: data.payments.map((payment) => ({
           id: payment.id,

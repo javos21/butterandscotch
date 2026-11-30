@@ -53,6 +53,7 @@ export function paymentOpen(s: OrderStatus): boolean {
 /** Actions staff can take on an order. Customer actions are handled elsewhere. */
 export type StaffAction =
   | "confirm_proof"
+  | "mark_paid"
   | "reject_proof"
   | "mark_ready"
   | "mark_completed"
@@ -60,6 +61,7 @@ export type StaffAction =
 
 const STAFF_ACTION_VERB: Record<StaffAction, string> = {
   confirm_proof: "confirm proof on",
+  mark_paid: "mark paid on",
   reject_proof: "reject proof on",
   mark_ready: "mark ready",
   mark_completed: "mark completed",
@@ -68,6 +70,8 @@ const STAFF_ACTION_VERB: Record<StaffAction, string> = {
 
 const STAFF_TRANSITIONS: Partial<Record<StaffAction, Partial<Record<OrderStatus, OrderStatus>>>> = {
   confirm_proof: { proof_submitted: "confirmed" },
+  // Manual orders only: the owner confirms payment herself. The caller enforces the source check.
+  mark_paid: { awaiting_payment: "confirmed", proof_submitted: "confirmed" },
   reject_proof: { proof_submitted: "awaiting_payment" },
   mark_ready: { confirmed: "ready" },
   mark_completed: { ready: "completed", confirmed: "completed" },

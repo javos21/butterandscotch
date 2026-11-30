@@ -11,6 +11,7 @@ export default function OrderReceived({
   totalCents,
   fulfilment,
   bank,
+  manual,
 }: OrderReceivedData) {
   return (
     <EmailLayout>
@@ -30,7 +31,7 @@ export default function OrderReceived({
       <p>
         <strong>{`Total: ${formatMoney(totalCents)}`}</strong>
       </p>
-      {fulfilment === "delivery" && (
+      {fulfilment === "delivery" && !manual && (
         <p>
           Once your order is confirmed we will contact you with your total delivery amount. Delivery
           can be paid via cash or card upon delivery.

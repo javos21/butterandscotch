@@ -179,14 +179,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "access_token": string,"adjustments_cents": number,"allergies": string,"created_at": string,"customer_id": string | null,"customer_name": string,"delivery_address": string | null,"email": string,"fulfil_date": string,"fulfilment": string,"id": string,"idempotency_key": string,"marketing_opt_in": boolean,"notes": string | null,"order_number": string,"payment_window_started_at": string | null,"phone": string,"pickup_location": string | null,"policy_accepted_at": string,"policy_version": number,"reminder_sent_at": string | null,"status": string,"subtotal_cents": number,"total_cents": number,"updated_at": string
+                    "access_token": string,"adjustments_cents": number,"allergies": string,"created_at": string,"customer_id": string | null,"customer_name": string,"delivery_address": string | null,"email": string,"fulfil_date": string,"fulfilment": string,"id": string,"idempotency_key": string,"marketing_opt_in": boolean,"notes": string | null,"order_number": string,"payment_window_started_at": string | null,"phone": string,"pickup_location": string | null,"policy_accepted_at": string | null,"policy_version": number,"reminder_sent_at": string | null,"source": string,"status": string,"subtotal_cents": number,"total_cents": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "access_token": string,"adjustments_cents"?: number,"allergies": string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"delivery_address"?: string | null,"email": string,"fulfil_date": string,"fulfilment": string,"id"?: string,"idempotency_key": string,"marketing_opt_in"?: boolean,"notes"?: string | null,"order_number"?: string,"payment_window_started_at"?: string | null,"phone": string,"pickup_location"?: string | null,"policy_accepted_at": string,"policy_version": number,"reminder_sent_at"?: string | null,"status"?: string,"subtotal_cents": number,"total_cents": number,"updated_at"?: string
+                    "access_token": string,"adjustments_cents"?: number,"allergies": string,"created_at"?: string,"customer_id"?: string | null,"customer_name": string,"delivery_address"?: string | null,"email": string,"fulfil_date": string,"fulfilment": string,"id"?: string,"idempotency_key": string,"marketing_opt_in"?: boolean,"notes"?: string | null,"order_number"?: string,"payment_window_started_at"?: string | null,"phone": string,"pickup_location"?: string | null,"policy_accepted_at"?: string | null,"policy_version": number,"reminder_sent_at"?: string | null,"source"?: string,"status"?: string,"subtotal_cents": number,"total_cents": number,"updated_at"?: string
                   }
                   Update: {
-                    "access_token"?: string,"adjustments_cents"?: number,"allergies"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"delivery_address"?: string | null,"email"?: string,"fulfil_date"?: string,"fulfilment"?: string,"id"?: string,"idempotency_key"?: string,"marketing_opt_in"?: boolean,"notes"?: string | null,"order_number"?: string,"payment_window_started_at"?: string | null,"phone"?: string,"pickup_location"?: string | null,"policy_accepted_at"?: string,"policy_version"?: number,"reminder_sent_at"?: string | null,"status"?: string,"subtotal_cents"?: number,"total_cents"?: number,"updated_at"?: string
+                    "access_token"?: string,"adjustments_cents"?: number,"allergies"?: string,"created_at"?: string,"customer_id"?: string | null,"customer_name"?: string,"delivery_address"?: string | null,"email"?: string,"fulfil_date"?: string,"fulfilment"?: string,"id"?: string,"idempotency_key"?: string,"marketing_opt_in"?: boolean,"notes"?: string | null,"order_number"?: string,"payment_window_started_at"?: string | null,"phone"?: string,"pickup_location"?: string | null,"policy_accepted_at"?: string | null,"policy_version"?: number,"reminder_sent_at"?: string | null,"source"?: string,"status"?: string,"subtotal_cents"?: number,"total_cents"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -194,6 +194,26 @@ isOneToOne: false
       columns: ["customer_id"]
 isOneToOne: false
       referencedRelation: "customers"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"part_payments": {
+                  Row: {
+                    "amount_cents": number,"created_at": string,"created_by": string | null,"id": string,"note": string | null,"order_id": string,"received_on": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"order_id": string,"received_on": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"created_at"?: string,"created_by"?: string | null,"id"?: string,"note"?: string | null,"order_id"?: string,"received_on"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "part_payments_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: false
+      referencedRelation: "orders"
       referencedColumns: ["id"]
     }
                   ]
@@ -315,6 +335,11 @@ isOneToOne: false
                            },
 "staff_change_fulfil_date":
 { Args: { "p_new_date": string,"p_order_id": string,"p_override_cap": boolean }; Returns: string
+                           },
+"staff_create_manual_order":
+{ Args: { "items": Json,"order_data": Json }; Returns: {
+              "access_token": string,"id": string,"order_number": string
+            }[]
                            }
           }
           Enums: {

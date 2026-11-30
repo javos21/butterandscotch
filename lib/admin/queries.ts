@@ -184,6 +184,7 @@ export type OrderListRow = {
   status: OrderStatus;
   totalCents: number;
   fulfilment: "pickup" | "delivery";
+  source: "website" | "manual";
 };
 
 /** Orders, newest first, 25 per page. `total` counts every match, not just this page. */
@@ -195,7 +196,7 @@ export async function listOrders(
 
   let query = createAdminSupabase()
     .from("orders")
-    .select("id, order_number, customer_name, fulfil_date, status, total_cents, fulfilment", {
+    .select("id, order_number, customer_name, fulfil_date, status, total_cents, fulfilment, source", {
       count: "exact",
     });
 
@@ -238,6 +239,7 @@ export async function listOrders(
       status: row.status as OrderStatus,
       totalCents: row.total_cents,
       fulfilment: row.fulfilment as "pickup" | "delivery",
+      source: row.source as "website" | "manual",
     })),
     total: count ?? 0,
   };
@@ -254,6 +256,9 @@ export type AdminOrderDetail = {
   phone: string;
   status: OrderStatus;
   fulfilment: "pickup" | "delivery";
+  source: "website" | "manual";
+  /** Money logged against a manual order. Oldest first. Never changes the status. */
+  partPayments: { id: string; amountCents: number; receivedOn: string; note: string | null }[];
   fulfilDate: string;
   address: string | null;
   pickupLocation: string | null;
@@ -286,7 +291,7 @@ export type AdminOrderDetail = {
 export async function getAdminOrder(id: string): Promise<AdminOrderDetail | null> {
   const { data, error } = await createAdminSupabase()
     .from("orders")
-    .select("*, order_items(*, items(allergen_note)), payments(*), order_events(*), email_log(*)")
+    .select("*, order_items(*, items(allergen_note)), payments(*), order_events(*), email_log(*), part_payments(*)")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(error.message);
@@ -304,6 +309,10 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail | null
     phone: data.phone,
     status: data.status as OrderStatus,
     fulfilment: data.fulfilment as "pickup" | "delivery",
+    source: data.source as "website" | "manual",
+    partPayments: [...data.part_payments]
+      .sort((a, b) => a.received_on.localeCompare(b.received_on) || a.created_at.localeCompare(b.created_at))
+      .map((part) => ({ id: part.id, amountCents: part.amount_cents, receivedOn: part.received_on, note: part.note })),
     fulfilDate: data.fulfil_date,
     address: data.delivery_address,
     pickupLocation: data.pickup_location,
