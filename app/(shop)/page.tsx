@@ -1,20 +1,23 @@
-import { ArrowDown, CalendarX, Hourglass, Truck } from "lucide-react";
+import { CalendarX, Hourglass, Truck } from "lucide-react";
+import { HeroSlideshow } from "@/components/shop/HeroSlideshow";
 import { MenuItemRow } from "@/components/shop/MenuItemRow";
 import { WhatsAppIcon } from "@/components/shop/SocialIcons";
 import { formatMonthDay, formatShortMonthDay } from "@/lib/format-date";
 import { getMenu } from "@/lib/data/menu";
 import { getPublicSettings } from "@/lib/data/settings";
+import { realPhotos } from "@/lib/photos/photo-url";
 import { waLink } from "@/lib/phone";
 import { SEASON, YEAR_ROUND } from "@/lib/season";
 
 export const dynamic = "force-dynamic";
 
-/** Home: hero with a jump to the menu, one ruled line of key dates and help links, then the menu. */
+/** Home: hero slideshow (when there are photos), one ruled line of key dates and help links, then the menu. */
 export default async function MenuPage() {
   const [menu, settings] = await Promise.all([getMenu(), getPublicSettings()]);
   const whatsappHref = waLink(settings.whatsapp_number, "Hi! I'd like to ask about a larger order.");
   const festive = SEASON.festive;
   const copy = festive ? SEASON : YEAR_ROUND;
+  const photos = realPhotos(settings.hero_photo_urls);
   let cardIndex = 0;
 
   const leadDays = settings.lead_time_days;
@@ -47,25 +50,7 @@ export default async function MenuPage() {
         </h1>
       </section>
 
-      {/* Placeholder until the owner's "Hero Image" file from the shared Drive folder is added. */}
-      <div className="relative mx-auto mt-6 max-w-6xl md:px-4">
-        <div
-          role="img"
-          aria-label="Hero image to come"
-          className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-cream-warm text-olive md:aspect-[21/9] md:rounded-[22px]"
-        >
-          <span className="text-base font-bold">Hero image to come</span>
-        </div>
-        {settings.store_open ? (
-          <a
-            href="#menu"
-            className="absolute bottom-5 left-1/2 inline-flex min-h-12 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-2xl bg-crimson px-6 text-base font-bold text-cream shadow-[0_6px_18px_rgba(86,0,8,0.28)] transition-colors hover:bg-crimson-deep md:bottom-7"
-          >
-            View our menu
-            <ArrowDown className="size-5" aria-hidden="true" />
-          </a>
-        ) : null}
-      </div>
+      {photos.length > 0 ? <HeroSlideshow urls={photos} /> : null}
 
       <div className="mx-auto max-w-6xl px-4">
         {settings.store_open ? null : (

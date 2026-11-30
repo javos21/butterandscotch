@@ -82,4 +82,13 @@ Sign-up is disabled in `supabase/config.toml` (`enable_signup = false`). After c
       ```
 
 - [ ] Regenerate `lib/database.types.ts` from the cloud schema, so the types match production.
+- [ ] Cloudflare R2 for photos: create the bucket `butterandscotchtt`, and enable public access (the
+      `r2.dev` address or a custom domain). Create an R2 API token with object read and write on that
+      bucket only. In Render set `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`,
+      `R2_BUCKET=butterandscotchtt` and `R2_PUBLIC_URL` (the public address, no trailing slash), then
+      redeploy: `R2_PUBLIC_URL` is read at build time.
+- [ ] Photo release order: apply migration `0011` with `npx supabase db push`, then deploy straight
+      after. Items created or edited by the old admin between those two steps won't have their photo
+      list synced, so re-check them. Then check the menu, the admin uploads and the Render memory graph.
+      Dropping `items.image_url` comes in a later release.
 - [ ] Triage `npm audit` and fix or accept each finding before launch.
