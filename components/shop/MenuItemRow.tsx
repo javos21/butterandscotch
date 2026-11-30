@@ -53,7 +53,7 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
   }
 
   return (
-    <article className="flex gap-4 border-b border-olive-line py-4 sm:gap-6 sm:py-6">
+    <article className="flex gap-4 border-b border-olive-line py-6 sm:gap-6 sm:py-9">
       <div className="flex w-28 shrink-0 flex-col items-start gap-1.5 self-start sm:w-40">
         <div
           role={hasPhotos ? "button" : undefined}
@@ -129,7 +129,7 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
           </div>
         ) : null}
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-3">
+        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           <PriceTag item={item} inline />
           {room <= 0 ? (
             <p className="rounded-full bg-cream-warm px-3 py-2 text-sm font-bold text-olive-ink">Max in basket</p>

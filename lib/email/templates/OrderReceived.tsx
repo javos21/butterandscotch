@@ -18,6 +18,21 @@ export default function OrderReceived({
       <p>Hi {customerName},</p>
       <p>Thank you for your order {orderNumber}.</p>
 
+      <p
+        style={{
+          margin: "0 0 20px",
+          padding: "14px 16px",
+          border: "2px solid #820914",
+          borderRadius: 12,
+          backgroundColor: "#FFF0DE",
+          color: "#820914",
+          fontWeight: "bold",
+          textAlign: "center",
+        }}
+      >
+        Important: ORDER IS NOT CONFIRMED UNTIL PAYMENT IS MADE
+      </p>
+
       <ul style={{ paddingLeft: 20 }}>
         {items.map((item, index) => (
           <li key={index}>
@@ -50,10 +65,6 @@ export default function OrderReceived({
         <li>Account # (from another bank): {bank.account_no_other_bank}</li>
       </ul>
       <p>Please use your order number {orderNumber} as the payment reference.</p>
-
-      <p>
-        <strong>Your order is not confirmed until we receive and check your payment.</strong>
-      </p>
 
       <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>

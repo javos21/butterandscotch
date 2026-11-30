@@ -150,7 +150,9 @@ describe("order emails", () => {
     expect(result).toEqual({ ok: true });
     expect(sent).toHaveLength(1);
     expect(sent[0].subject).toBe("Order BS-0007 received — awaiting payment");
-    expect(sent[0].html).toContain("Your order is not confirmed until we receive and check your payment.");
+    expect(sent[0].html).toContain("ORDER IS NOT CONFIRMED UNTIL PAYMENT IS MADE");
+    // The notice sits near the top, before the bank details.
+    expect(sent[0].html.indexOf("ORDER IS NOT CONFIRMED")).toBeLessThan(sent[0].html.indexOf("Pay by bank transfer"));
     expect(sent[0].html).toContain("Sample Bank");
     expect(sent[0].html).toContain(`${SITE}/order/${TOKEN}`);
   });

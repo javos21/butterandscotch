@@ -57,7 +57,8 @@ export async function addToCart(page: Page, name: string, options: { flavour?: s
 }
 
 export async function fillContact(page: Page) {
-  await page.getByLabel("Name", { exact: true }).fill("Test Customer");
+  await page.getByLabel("First name", { exact: true }).fill("Test");
+  await page.getByLabel("Last name", { exact: true }).fill("Customer");
   await page.getByLabel("Email", { exact: true }).fill("customer@example.test");
   await page.getByLabel("WhatsApp number").fill(PHONE);
 }

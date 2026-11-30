@@ -46,6 +46,14 @@ export const checkoutSchema = z.object({
 
 export type CheckoutInput = z.output<typeof checkoutSchema>;
 
+/** Checkout asks for first and last name separately; the order stores them as one name ("First Last"). */
+export function fullName(first: string, last: string): string {
+  return [first, last]
+    .map((part) => part.trim().replace(/\s+/g, " "))
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** The form field a checkout problem belongs to. Used to show the message beside that field. */
 export type CheckoutField =
   | "name"

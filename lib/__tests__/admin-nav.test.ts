@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import { ADMIN_NAV, isActive } from "@/components/admin/nav-items";
 
 describe("ADMIN_NAV", () => {
-  test("has exactly the four staff sections in order", () => {
-    expect(ADMIN_NAV.map((n) => n.label)).toEqual(["Home", "Orders", "Payments", "Menu", "Settings"]);
+  test("has exactly the six staff sections in order", () => {
+    expect(ADMIN_NAV.map((n) => n.label)).toEqual(["Home", "Orders", "Payments", "Customers", "Menu", "Settings"]);
   });
 
   test("hrefs match the admin routes", () => {
@@ -11,6 +11,7 @@ describe("ADMIN_NAV", () => {
       "/admin",
       "/admin/orders",
       "/admin/payments",
+      "/admin/customers",
       "/admin/menu",
       "/admin/settings",
     ]);

@@ -14,7 +14,7 @@ export function AdminTabBar({ proofsToCheck }: { proofsToCheck: number }) {
       aria-label="Admin"
       className="fixed inset-x-0 bottom-0 z-20 border-t bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <ul className="grid grid-cols-5">
+      <ul className="grid grid-cols-6">
         {ADMIN_NAV.map((item) => {
           const active = isActive(pathname, item.href);
           const badge = item.label === "Payments" ? proofsToCheck : 0;
@@ -24,7 +24,7 @@ export function AdminTabBar({ proofsToCheck }: { proofsToCheck: number }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex min-h-11 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-medium",
+                  "flex min-h-11 flex-col items-center justify-center gap-0.5 px-0.5 py-1.5 text-[0.6875rem] font-medium",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
