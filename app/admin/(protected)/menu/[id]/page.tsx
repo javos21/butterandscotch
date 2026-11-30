@@ -39,7 +39,7 @@ export default async function AdminMenuItemPage({ params }: PageProps<"/admin/me
           )}
         </div>
       </div>
-      <ProductPhotoUploader id={item.id} name={item.name} imageUrl={item.image_url} />
+      <ProductPhotoUploader id={item.id} name={item.name} imageUrl={item.photo_urls[0] ?? null} />
       <ProductForm key={item.id} item={item} sections={sections} />
       <div className="flex justify-end">
         <DeleteProductButton id={item.id} name={item.name} />

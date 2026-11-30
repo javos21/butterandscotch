@@ -3,7 +3,7 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { ImageUp, Loader2 } from "lucide-react";
-import { uploadProductPhotoAction } from "@/app/admin/(protected)/menu/actions";
+import { addProductPhotoAction } from "@/app/admin/(protected)/menu/actions";
 import { runStaffAction } from "@/components/admin/action-toast";
 import { ProductPhoto } from "@/components/admin/ProductPhoto";
 import { FieldError, SectionHeader } from "@/components/admin/SettingsFields";
@@ -38,7 +38,7 @@ export function ProductPhotoUploader({ id, name, imageUrl }: { id: string; name:
       const formData = new FormData();
       formData.set("id", id);
       formData.set("photo", toSend);
-      const result = await runStaffAction(() => uploadProductPhotoAction(formData));
+      const result = await runStaffAction(() => addProductPhotoAction(formData));
       if ("error" in result) setError(result.error);
       else router.refresh();
       if (inputRef.current) inputRef.current.value = "";

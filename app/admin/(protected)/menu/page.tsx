@@ -48,7 +48,7 @@ export default async function AdminMenuPage() {
                     href={`/admin/menu/${item.id}`}
                     className="group flex min-w-0 flex-1 items-center gap-3 rounded-lg"
                   >
-                    <ProductPhoto src={item.image_url} name={item.name} sizes="64px" className="size-16" />
+                    <ProductPhoto src={item.photo_urls[0] ?? null} name={item.name} sizes="64px" className="size-16" />
                     <div className="min-w-0 flex-1">
                       <p className="font-medium group-hover:underline group-hover:underline-offset-4">{item.name}</p>
                       <p className="text-sm tabular-nums text-muted-foreground">{priceLabel(item)}</p>

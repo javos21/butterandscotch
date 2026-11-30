@@ -28,8 +28,3 @@ export async function resizePhotoPair(input: Buffer, kind: PhotoKind): Promise<{
   const small = await encodeWebp(input, sizes.small);
   return { large, small };
 }
-
-/** Removed in Task 5. Kept so the menu action still builds until it is rewired to `resizePhotoPair`. */
-export async function resizePhoto(input: Buffer): Promise<Buffer> {
-  return resizePhotoPair(input, "product").then((r) => r.large);
-}
