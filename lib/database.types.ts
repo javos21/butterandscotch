@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"items": {
                   Row: {
-                    "active": boolean,"allergen_note": string | null,"description": string | null,"flavours": (string)[],"id": string,"image_url": string | null,"max_qty": number,"name": string,"price_cents": number,"seasonal": boolean,"section_id": string,"sort": number,"unit_label": string
+                    "active": boolean,"allergen_note": string | null,"description": string | null,"flavours": (string)[],"id": string,"image_url": string | null,"max_qty": number,"name": string,"photo_urls": (string)[],"price_cents": number,"seasonal": boolean,"section_id": string,"sort": number,"unit_label": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "active"?: boolean,"allergen_note"?: string | null,"description"?: string | null,"flavours"?: (string)[],"id"?: string,"image_url"?: string | null,"max_qty"?: number,"name": string,"price_cents": number,"seasonal"?: boolean,"section_id": string,"sort"?: number,"unit_label": string
+                    "active"?: boolean,"allergen_note"?: string | null,"description"?: string | null,"flavours"?: (string)[],"id"?: string,"image_url"?: string | null,"max_qty"?: number,"name": string,"photo_urls"?: (string)[],"price_cents": number,"seasonal"?: boolean,"section_id": string,"sort"?: number,"unit_label": string
                   }
                   Update: {
-                    "active"?: boolean,"allergen_note"?: string | null,"description"?: string | null,"flavours"?: (string)[],"id"?: string,"image_url"?: string | null,"max_qty"?: number,"name"?: string,"price_cents"?: number,"seasonal"?: boolean,"section_id"?: string,"sort"?: number,"unit_label"?: string
+                    "active"?: boolean,"allergen_note"?: string | null,"description"?: string | null,"flavours"?: (string)[],"id"?: string,"image_url"?: string | null,"max_qty"?: number,"name"?: string,"photo_urls"?: (string)[],"price_cents"?: number,"seasonal"?: boolean,"section_id"?: string,"sort"?: number,"unit_label"?: string
                   }
                   Relationships: [
                     {
@@ -273,14 +273,14 @@ isOneToOne: false
                   ]
                 },"settings": {
                   Row: {
-                    "bank_details": NonNullable<Json>,"daily_order_cap": number,"id": number,"last_fulfilment_date": string,"lead_time_days": number,"notify_email": string | null,"order_close_date": string,"pickup_info": string,"pickup_locations": (string)[],"policy_text": string,"policy_version": number,"store_open": boolean,"updated_at": string,"whatsapp_number": string
+                    "bank_details": NonNullable<Json>,"daily_order_cap": number,"hero_photo_urls": (string)[],"id": number,"last_fulfilment_date": string,"lead_time_days": number,"notify_email": string | null,"order_close_date": string,"pickup_info": string,"pickup_locations": (string)[],"policy_text": string,"policy_version": number,"store_open": boolean,"updated_at": string,"whatsapp_number": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "bank_details"?: NonNullable<Json>,"daily_order_cap"?: number,"id"?: number,"last_fulfilment_date"?: string,"lead_time_days"?: number,"notify_email"?: string | null,"order_close_date"?: string,"pickup_info"?: string,"pickup_locations"?: (string)[],"policy_text"?: string,"policy_version"?: number,"store_open"?: boolean,"updated_at"?: string,"whatsapp_number"?: string
+                    "bank_details"?: NonNullable<Json>,"daily_order_cap"?: number,"hero_photo_urls"?: (string)[],"id"?: number,"last_fulfilment_date"?: string,"lead_time_days"?: number,"notify_email"?: string | null,"order_close_date"?: string,"pickup_info"?: string,"pickup_locations"?: (string)[],"policy_text"?: string,"policy_version"?: number,"store_open"?: boolean,"updated_at"?: string,"whatsapp_number"?: string
                   }
                   Update: {
-                    "bank_details"?: NonNullable<Json>,"daily_order_cap"?: number,"id"?: number,"last_fulfilment_date"?: string,"lead_time_days"?: number,"notify_email"?: string | null,"order_close_date"?: string,"pickup_info"?: string,"pickup_locations"?: (string)[],"policy_text"?: string,"policy_version"?: number,"store_open"?: boolean,"updated_at"?: string,"whatsapp_number"?: string
+                    "bank_details"?: NonNullable<Json>,"daily_order_cap"?: number,"hero_photo_urls"?: (string)[],"id"?: number,"last_fulfilment_date"?: string,"lead_time_days"?: number,"notify_email"?: string | null,"order_close_date"?: string,"pickup_info"?: string,"pickup_locations"?: (string)[],"policy_text"?: string,"policy_version"?: number,"store_open"?: boolean,"updated_at"?: string,"whatsapp_number"?: string
                   }
                   Relationships: [
                     
@@ -304,14 +304,14 @@ isOneToOne: false
           Views: {
             "public_settings": {
                   Row: {
-                    "daily_order_cap": number,"last_fulfilment_date": string,"lead_time_days": number,"order_close_date": string,"pickup_info": string,"pickup_locations": (string)[],"policy_text": string,"policy_version": number,"store_open": boolean,"whatsapp_number": string
+                    "daily_order_cap": number,"hero_photo_urls": (string)[],"last_fulfilment_date": string,"lead_time_days": number,"order_close_date": string,"pickup_info": string,"pickup_locations": (string)[],"policy_text": string,"policy_version": number,"store_open": boolean,"whatsapp_number": string
                   }
                   ComputedFields: never
                   Insert: {
-                           "daily_order_cap"?: number | null,"last_fulfilment_date"?: string | null,"lead_time_days"?: number | null,"order_close_date"?: string | null,"pickup_info"?: string | null,"pickup_locations"?: (string)[] | null,"policy_text"?: string | null,"policy_version"?: number | null,"store_open"?: boolean | null,"whatsapp_number"?: string | null
+                           "daily_order_cap"?: number | null,"hero_photo_urls"?: (string)[] | null,"last_fulfilment_date"?: string | null,"lead_time_days"?: number | null,"order_close_date"?: string | null,"pickup_info"?: string | null,"pickup_locations"?: (string)[] | null,"policy_text"?: string | null,"policy_version"?: number | null,"store_open"?: boolean | null,"whatsapp_number"?: string | null
                          }
                         Update: {
-                           "daily_order_cap"?: number | null,"last_fulfilment_date"?: string | null,"lead_time_days"?: number | null,"order_close_date"?: string | null,"pickup_info"?: string | null,"pickup_locations"?: (string)[] | null,"policy_text"?: string | null,"policy_version"?: number | null,"store_open"?: boolean | null,"whatsapp_number"?: string | null
+                           "daily_order_cap"?: number | null,"hero_photo_urls"?: (string)[] | null,"last_fulfilment_date"?: string | null,"lead_time_days"?: number | null,"order_close_date"?: string | null,"pickup_info"?: string | null,"pickup_locations"?: (string)[] | null,"policy_text"?: string | null,"policy_version"?: number | null,"store_open"?: boolean | null,"whatsapp_number"?: string | null
                          }
                         Relationships: [
                     
