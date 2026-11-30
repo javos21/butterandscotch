@@ -1,5 +1,16 @@
 import { z } from "zod";
 import { parsePriceCents } from "@/lib/admin/price";
+import {
+  PHOTO_MAX_BYTES,
+  PHOTO_READ_ERROR,
+  PHOTO_SIZE_ERROR,
+  PHOTO_TYPE_ERROR,
+  PHOTO_TYPES,
+  type PhotoFile,
+} from "@/lib/admin/photo-list";
+
+export { PHOTO_MAX_BYTES, PHOTO_READ_ERROR, PHOTO_SIZE_ERROR, PHOTO_TYPE_ERROR } from "@/lib/admin/photo-list";
+export type { PhotoFile } from "@/lib/admin/photo-list";
 
 /** What the product form sends. Price is the  text staff typed; flavours are one per line. */
 export type ProductInput = {
@@ -44,8 +55,6 @@ export type ProductResult = { ok: true; id: string } | { error: string; field?: 
 
 export type ProductFlags = { active?: boolean; seasonal?: boolean };
 
-export type PhotoFile = { name: string; type: string; size: number; bytes: ArrayBuffer };
-
 /** Persistence for menu items. Production wiring: lib/admin/products-repo.ts (service role). */
 export type ProductRepo = {
   sectionExists(sectionId: string): Promise<boolean>;
@@ -70,12 +79,6 @@ export type PhotoDeps = {
 };
 
 export const NOT_FOUND = "This item no longer exists — refresh the page.";
-export const PHOTO_TYPE_ERROR = "Please upload a JPG, PNG or WEBP photo.";
-export const PHOTO_SIZE_ERROR = "That photo is too large — please use one under 5 MB.";
-export const PHOTO_READ_ERROR = "That file couldn't be read as a photo. Try another one.";
-export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
-const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-
 /** The placeholder shown for a new item until a photo is uploaded (DESIGN.md: never a fake photo). */
 export function placeholderImage(name: string): string {
   return `https://placehold.co/800x800/F5EFE6/8B1E1E.png?text=${encodeURIComponent(name).replace(/%20/g, "+")}`;
