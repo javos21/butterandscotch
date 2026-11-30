@@ -6,9 +6,11 @@ import { useCart } from "@/components/shop/CartProvider";
 import { FlavourSheet } from "@/components/shop/FlavourSheet";
 import { ItemPhoto } from "@/components/shop/ItemPhoto";
 import { PriceTag } from "@/components/shop/PriceTag";
+import { ProductPhotoCarousel } from "@/components/shop/ProductPhotoCarousel";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { allergenIcons } from "@/lib/allergen-icons";
 import { roomFor } from "@/lib/cart";
+import { realPhotos } from "@/lib/photos/photo-url";
 import type { Item } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -23,15 +25,11 @@ function AllergenIcons({ note, className = "size-4" }: { note: string; className
   });
 }
 
-/** The seeded placeholder art is not a photo, so it does not open the viewer. */
-function hasPhoto(src: string | null): src is string {
-  return !!src && !src.includes("placehold.co");
-}
-
 /**
  * One menu row, laid out like a printed menu: a small photo with its Seasonal and allergen tags
  * underneath, the name, the description, then the price with Add to basket on the same line.
- * Tapping a photo opens it larger. Used for every section (see app/(shop)/page.tsx).
+ * Tapping a photo opens the item's photos larger, as a carousel. Used for every section
+ * (see app/(shop)/page.tsx).
  */
 export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean }) {
   const { lines } = useCart();
@@ -40,10 +38,11 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
   const [expanded, setExpanded] = useState(false);
   const room = roomFor(lines, item.id, item.max_qty);
   const collapsible = (item.description?.length ?? 0) > COLLAPSE_OVER;
-  const photo = hasPhoto(item.image_url);
+  const photos = realPhotos(item.photo_urls);
+  const hasPhotos = photos.length > 0;
 
   function openPhoto() {
-    if (photo) setPhotoOpen(true);
+    if (hasPhotos) setPhotoOpen(true);
   }
 
   function onPhotoKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -57,23 +56,38 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
     <article className="flex gap-4 border-b border-olive-line py-4 sm:gap-6 sm:py-6">
       <div className="flex w-28 shrink-0 flex-col items-start gap-1.5 self-start sm:w-40">
         <div
-          role={photo ? "button" : undefined}
-          tabIndex={photo ? 0 : undefined}
-          aria-label={photo ? `View photo of ${item.name}` : undefined}
+          role={hasPhotos ? "button" : undefined}
+          tabIndex={hasPhotos ? 0 : undefined}
+          aria-label={
+            hasPhotos
+              ? photos.length > 1
+                ? `View ${photos.length} photos of ${item.name}`
+                : `View photo of ${item.name}`
+              : undefined
+          }
           onClick={openPhoto}
-          onKeyDown={photo ? onPhotoKey : undefined}
+          onKeyDown={hasPhotos ? onPhotoKey : undefined}
           className={cn(
-            "w-full rounded-2xl transition-transform duration-200 ease-out",
-            photo && "cursor-zoom-in hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-holly",
+            "relative w-full rounded-2xl transition-transform duration-200 ease-out",
+            hasPhotos && "cursor-zoom-in hover:scale-[1.02] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-holly",
           )}
         >
           <ItemPhoto
-            src={item.image_url}
+            src={photos[0] ?? null}
             name={item.name}
             sizes="(min-width: 640px) 160px, 112px"
             priority={priority}
+            variant="small"
             className="aspect-square w-full"
           />
+          {photos.length > 1 ? (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1.5 right-1.5 rounded-full bg-olive-ink/75 px-1.5 py-0.5 text-[0.6875rem] font-bold leading-none text-cream"
+            >
+              {`1/${photos.length}`}
+            </span>
+          ) : null}
         </div>
 
         {item.seasonal ? (
@@ -135,16 +149,11 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
 
       <FlavourSheet item={item} open={sheetOpen} onOpenChange={setSheetOpen} />
 
-      {photo ? (
+      {hasPhotos ? (
         <Dialog open={photoOpen} onOpenChange={setPhotoOpen}>
           <DialogContent className="w-[min(92vw,40rem)] max-w-none gap-3 overflow-hidden p-3 duration-300 sm:max-w-none">
             <DialogTitle className="sr-only">{item.name}</DialogTitle>
-            <ItemPhoto
-              src={item.image_url}
-              name={item.name}
-              sizes="(min-width: 640px) 640px, 92vw"
-              className="aspect-[4/3] w-full rounded-xl"
-            />
+            <ProductPhotoCarousel urls={photos} name={item.name} />
             <p className="px-1 font-display text-xl leading-tight text-crimson-deep">{item.name}</p>
           </DialogContent>
         </Dialog>
