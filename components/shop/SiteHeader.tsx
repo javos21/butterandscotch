@@ -58,13 +58,6 @@ export function SiteHeader({ whatsappHref }: { whatsappHref: string | null }) {
         </Link>
 
         <div className="flex items-center gap-1 justify-self-end sm:gap-3">
-          <Link
-            href="/find-order"
-            className="flex min-h-11 items-center whitespace-nowrap rounded-xl px-1 text-[0.8125rem] font-bold text-beige hover:bg-crimson-deep sm:px-2 sm:text-sm"
-          >
-            Find my order
-          </Link>
-          <span className="hidden h-9 w-px bg-beige/40 sm:block" aria-hidden="true" />
           <CartLink />
         </div>
       </div>

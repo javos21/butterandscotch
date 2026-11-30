@@ -13,7 +13,7 @@ export function CartLink() {
       className="flex min-h-11 min-w-11 flex-col items-center justify-center rounded-xl px-1 text-beige hover:bg-crimson-deep"
     >
       <ShoppingBasket className="size-7" strokeWidth={1.75} aria-hidden="true" />
-      <span key={count} className="animate-basket-pop text-sm font-bold leading-tight">Basket {count}</span>
+      <span key={count} className="animate-basket-pop whitespace-nowrap text-sm font-bold leading-tight">Basket {count}</span>
     </Link>
   );
 }

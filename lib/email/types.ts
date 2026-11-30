@@ -16,6 +16,8 @@ export type OrderReceivedData = {
   fulfilment: "pickup" | "delivery";
   /** Bank details to pay into. */
   bank: BankDetails;
+  /** Set for orders staff created by hand. Any delivery charge is already a line, so no delivery paragraph. */
+  manual?: boolean;
 };
 
 export type StaffNewOrderData = {

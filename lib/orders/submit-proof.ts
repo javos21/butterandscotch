@@ -54,9 +54,13 @@ export type ProofOrder = {
   customer_name: string;
   email: string;
   status: OrderStatus;
+  /** Manual orders are paid by transfer and confirmed by the shop; they take no proof upload. */
+  source: "website" | "manual";
   total_cents: number;
   payments: ProofPayment[];
 };
+
+export const MANUAL_NO_PROOF = "This order is paid by bank transfer. We'll confirm it once the payment is in.";
 
 export type UpsertPendingPayment = {
   orderId: string;
@@ -152,6 +156,7 @@ export async function submitProof(
 ): Promise<SubmitProofResult> {
   const order = await deps.repo.getOrderByToken(input.token);
   if (!order) return { error: "Order not found" };
+  if (order.source === "manual") return { error: MANUAL_NO_PROOF };
 
   const { file } = input;
   const mime = receiptMimeType(file);

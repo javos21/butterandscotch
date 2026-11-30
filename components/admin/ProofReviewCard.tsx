@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CheckCircle2, FileText, Loader2, XCircle } from "lucide-react";
+import { CheckCircle2, FileText, Loader2, ReceiptText, XCircle } from "lucide-react";
 import { verifyPaymentAction } from "@/app/admin/(protected)/payments/actions";
 import { runStaffAction } from "@/components/admin/action-toast";
 import { Button } from "@/components/ui/button";
@@ -49,9 +49,19 @@ export function ProofReviewCard({ paymentId, receiptPath, receiptUrl, reference,
   }
 
   return (
-    <section id="proof" aria-labelledby="proof-heading" className="scroll-mt-20 space-y-4 rounded-xl border bg-card p-4">
-      <h2 id="proof-heading" className="text-base font-semibold">
+    <section
+      id="proof"
+      aria-labelledby="proof-heading"
+      className="scroll-mt-20 space-y-4 rounded-xl border bg-card p-4 shadow-xs ring-2 ring-status-progress/25"
+    >
+      <h2 id="proof-heading" className="flex items-center gap-3 text-base font-semibold">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-status-progress-bg text-status-progress">
+          <ReceiptText className="size-[18px]" aria-hidden="true" />
+        </span>
         Payment proof
+        <span className="rounded-full bg-status-progress-bg px-2 py-0.5 text-xs font-semibold text-status-progress">
+          To check
+        </span>
       </h2>
 
       {receiptUrl ? (
@@ -95,7 +105,13 @@ export function ProofReviewCard({ paymentId, receiptPath, receiptUrl, reference,
 
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
         <RejectProofDialog paymentId={paymentId} shown={shown} disabled={isPending} />
-        <Button type="button" className="min-h-11 gap-2" onClick={() => setConfirmOpen(true)} disabled={isPending}>
+        <Button
+          type="button"
+          variant="success"
+          className="min-h-11 gap-2"
+          onClick={() => setConfirmOpen(true)}
+          disabled={isPending}
+        >
           <CheckCircle2 className="size-4" aria-hidden="true" />
           Confirm payment
         </Button>
@@ -113,7 +129,7 @@ export function ProofReviewCard({ paymentId, receiptPath, receiptUrl, reference,
             <Button type="button" variant="outline" className="min-h-11" onClick={() => setConfirmOpen(false)} disabled={isPending}>
               Back
             </Button>
-            <Button type="button" className="min-h-11 gap-2" onClick={confirm} disabled={isPending}>
+            <Button type="button" variant="success" className="min-h-11 gap-2" onClick={confirm} disabled={isPending}>
               {pendingDecision === "confirm" ? (
                 <Loader2 className="size-4 animate-spin" aria-hidden="true" />
               ) : null}
