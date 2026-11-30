@@ -14,6 +14,7 @@ describe("HeroSlideshow", () => {
     const html = renderToStaticMarkup(<HeroSlideshow urls={[a, b]} />);
     expect(html).toContain('aria-label="Bakery photos"');
     expect(html).toContain("Pause slideshow");
+    expect(html).toContain('aria-label="Pause slideshow"');
   });
 
   test("sized photos get a small and large srcSet, not the optimizer", () => {

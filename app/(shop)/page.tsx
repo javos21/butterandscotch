@@ -54,7 +54,7 @@ export default async function MenuPage() {
 
       <div className="mx-auto max-w-6xl px-4">
         {settings.store_open ? null : (
-          <p className="mx-auto -mt-7 relative max-w-xl rounded-2xl bg-card-cream px-6 py-4 text-center text-lg font-bold text-olive-ink ring-1 ring-olive-line">
+          <p className="mx-auto mt-6 relative max-w-xl rounded-2xl bg-card-cream px-6 py-4 text-center text-lg font-bold text-olive-ink ring-1 ring-olive-line">
             We&rsquo;re not taking orders right now. Check back soon.
           </p>
         )}

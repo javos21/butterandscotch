@@ -1,5 +1,29 @@
 import { describe, expect, test } from "vitest";
-import { nextSlide, shouldAutoplay } from "@/lib/photos/slideshow";
+import { nextSlide, shouldAutoplay, togglePlay, wantsToPlay } from "@/lib/photos/slideshow";
+
+describe("hero slideshow intent", () => {
+  test("wantsToPlay is true by default, false after a pause", () => {
+    expect(wantsToPlay({ reducedMotion: false, userPaused: false, userPlayed: false })).toBe(true);
+    expect(wantsToPlay({ reducedMotion: false, userPaused: true, userPlayed: false })).toBe(false);
+  });
+
+  test("under reduced motion wantsToPlay is false until played", () => {
+    expect(wantsToPlay({ reducedMotion: true, userPaused: false, userPlayed: false })).toBe(false);
+    expect(wantsToPlay({ reducedMotion: true, userPaused: false, userPlayed: true })).toBe(true);
+  });
+
+  test("togglePlay pauses when playing and plays when paused", () => {
+    expect(togglePlay({ reducedMotion: false, userPaused: false, userPlayed: false })).toEqual({ userPaused: true, userPlayed: false });
+    expect(togglePlay({ reducedMotion: false, userPaused: true, userPlayed: false })).toEqual({ userPaused: false, userPlayed: true });
+  });
+
+  test("under reduced motion the first press plays and the second pauses", () => {
+    const first = togglePlay({ reducedMotion: true, userPaused: false, userPlayed: false });
+    expect(first).toEqual({ userPaused: false, userPlayed: true });
+    const second = togglePlay({ reducedMotion: true, ...first });
+    expect(second).toEqual({ userPaused: true, userPlayed: true });
+  });
+});
 
 describe("hero slideshow", () => {
   test("wraps to the first slide", () => {

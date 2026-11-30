@@ -2,7 +2,7 @@
 
 import { Pause, Play } from "lucide-react";
 import { useEffect, useState, type FocusEvent } from "react";
-import { FADE_MS, SLIDE_INTERVAL_MS, nextSlide, shouldAutoplay } from "@/lib/photos/slideshow";
+import { FADE_MS, SLIDE_INTERVAL_MS, nextSlide, shouldAutoplay, togglePlay, wantsToPlay } from "@/lib/photos/slideshow";
 import { isSizedPhoto, smallPhotoUrl } from "@/lib/photos/photo-url";
 
 const SIZES = "(min-width: 1152px) 1120px, 100vw";
@@ -24,6 +24,8 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
   const [userPlayed, setUserPlayed] = useState(false);
 
   const playing = shouldAutoplay({ count, reducedMotion, userPaused, hovered, focused, hidden, userPlayed });
+  // The button follows the visitor's intent, not the effective state: hovering or focusing it must not flip its label.
+  const intent = wantsToPlay({ reducedMotion, userPaused, userPlayed });
 
   useEffect(() => {
     if (typeof document === "undefined") return;
@@ -62,13 +64,10 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
     setFocused(false);
   };
 
-  const togglePlay = () => {
-    if (playing) {
-      setUserPaused(true);
-    } else {
-      setUserPaused(false);
-      setUserPlayed(true);
-    }
+  const onPlayToggle = () => {
+    const next = togglePlay({ reducedMotion, userPaused, userPlayed });
+    setUserPaused(next.userPaused);
+    setUserPlayed(next.userPlayed);
   };
 
   return (
@@ -124,11 +123,11 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
         {count > 1 ? (
           <button
             type="button"
-            onClick={togglePlay}
-            aria-label={playing ? "Pause slideshow" : "Play slideshow"}
-            className="absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full bg-olive-ink/70 text-cream md:bottom-5 md:right-7"
+            onClick={onPlayToggle}
+            aria-label={intent ? "Pause slideshow" : "Play slideshow"}
+            className="absolute bottom-3 right-3 flex size-11 items-center justify-center rounded-full bg-olive-ink/70 text-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cream md:bottom-5 md:right-7"
           >
-            {playing ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
+            {intent ? <Pause className="size-5" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
           </button>
         ) : null}
       </div>

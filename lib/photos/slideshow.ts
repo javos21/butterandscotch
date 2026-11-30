@@ -21,13 +21,28 @@ export type AutoplayState = {
   userPlayed: boolean;
 };
 
+export type IntentState = Pick<AutoplayState, "reducedMotion" | "userPaused" | "userPlayed">;
+
 /**
- * Autoplays only with 2+ photos and nothing stopping it: the visitor paused it, or it is
- * hovered, focused or in a hidden tab. With reduced motion on, it waits for the visitor to press play.
+ * The visitor's intent, ignoring hover, focus and tab visibility: the slideshow should run
+ * unless they paused it, or, under reduced motion, unless they have not pressed play yet.
+ */
+export function wantsToPlay(state: IntentState): boolean {
+  return !state.userPaused && (!state.reducedMotion || state.userPlayed);
+}
+
+/** The visitor pressed the pause/play button: pause if they want it playing, otherwise play. */
+export function togglePlay(state: IntentState): { userPaused: boolean; userPlayed: boolean } {
+  if (wantsToPlay(state)) return { userPaused: true, userPlayed: state.userPlayed };
+  return { userPaused: false, userPlayed: true };
+}
+
+/**
+ * Autoplays only with 2+ photos, the visitor wanting it, and nothing stopping it: hovered,
+ * focused or in a hidden tab.
  */
 export function shouldAutoplay(state: AutoplayState): boolean {
   if (state.count < 2) return false;
-  if (state.userPaused || state.hovered || state.focused || state.hidden) return false;
-  if (state.reducedMotion) return state.userPlayed;
-  return true;
+  if (state.hovered || state.focused || state.hidden) return false;
+  return wantsToPlay(state);
 }
