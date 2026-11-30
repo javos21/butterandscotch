@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { nextSlide, shouldAutoplay, togglePlay, wantsToPlay } from "@/lib/photos/slideshow";
+import { nextSlide, shouldAutoplay, slidesToLoad, togglePlay, wantsToPlay } from "@/lib/photos/slideshow";
 
 describe("hero slideshow intent", () => {
   test("wantsToPlay is true by default, false after a pause", () => {
@@ -44,5 +44,30 @@ describe("hero slideshow", () => {
     const base = { count: 3, reducedMotion: true, userPaused: false, hovered: false, focused: false, hidden: false, userPlayed: false };
     expect(shouldAutoplay(base)).toBe(false);
     expect(shouldAutoplay({ ...base, userPlayed: true })).toBe(true);
+  });
+});
+
+describe("hero slideshow photos to load", () => {
+  test("starts with only the first photo", () => {
+    expect(slidesToLoad([0], 0, 3, false)).toEqual([0]);
+  });
+
+  test("when playing it adds the next photo, wrapping", () => {
+    expect(slidesToLoad([0], 0, 3, true)).toEqual([0, 1]);
+    expect(slidesToLoad([0, 1, 2], 2, 3, true)).toEqual([0, 1, 2]);
+    expect(slidesToLoad([0, 2], 2, 3, true)).toEqual([0, 2]);
+  });
+
+  test("when not playing it does not add the next photo", () => {
+    expect(slidesToLoad([0], 0, 3, false)).toEqual([0]);
+  });
+
+  test("always adds the current photo", () => {
+    expect(slidesToLoad([0], 1, 3, false)).toEqual([0, 1]);
+    expect(slidesToLoad([0], 2, 3, true)).toEqual([0, 2]);
+  });
+
+  test("keeps what is already loaded and drops nothing", () => {
+    expect(slidesToLoad([0, 1], 1, 3, false)).toEqual([0, 1]);
   });
 });

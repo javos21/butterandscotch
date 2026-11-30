@@ -91,4 +91,6 @@ Sign-up is disabled in `supabase/config.toml` (`enable_signup = false`). After c
       after. Items created or edited by the old admin between those two steps won't have their photo
       list synced, so re-check them. Then check the menu, the admin uploads and the Render memory graph.
       Dropping `items.image_url` comes in a later release.
+      If the new code is ever rolled back after the owner changed photos, re-check those items: the old
+      code shows the old single photo (image_url), which may have been removed.
 - [ ] Triage `npm audit` and fix or accept each finding before launch.

@@ -9,7 +9,8 @@ sharp.cache(false);
 
 /** Encodes one WebP at most `edge` pixels on its longest side. Never enlarges. */
 async function encodeWebp(input: Buffer, edge: number): Promise<Buffer> {
-  return sharp(input)
+  // Refuse decoded images over 30 million pixels (well above the 2400 px uploads) before allocating for them.
+  return sharp(input, { limitInputPixels: 30_000_000 })
     .rotate()
     .resize({ width: edge, height: edge, fit: "inside", withoutEnlargement: true })
     .toColourspace("srgb")

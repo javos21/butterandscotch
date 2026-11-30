@@ -46,3 +46,15 @@ export function shouldAutoplay(state: AutoplayState): boolean {
   if (state.hovered || state.focused || state.hidden) return false;
   return wantsToPlay(state);
 }
+
+/**
+ * The slide indexes whose photos may download: everything already loaded, the current slide,
+ * and the next slide only while playing (so it is ready before the fade). Photos never unload.
+ */
+export function slidesToLoad(loaded: number[], current: number, count: number, playing: boolean): number[] {
+  if (count <= 0) return [];
+  const wanted = new Set(loaded.filter((i) => i >= 0 && i < count));
+  wanted.add(current % count);
+  if (playing) wanted.add(nextSlide(current % count, count));
+  return [...wanted].sort((x, y) => x - y);
+}

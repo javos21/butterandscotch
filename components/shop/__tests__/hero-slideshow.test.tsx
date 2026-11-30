@@ -25,3 +25,16 @@ describe("HeroSlideshow", () => {
     expect(html).not.toContain("/_next/image");
   });
 });
+
+describe("HeroSlideshow loading", () => {
+  const c = "https://photos.example.com/hero/1700000000002.webp";
+
+  test("with three photos only the first photo is downloaded up front", () => {
+    const html = renderToStaticMarkup(<HeroSlideshow urls={[a, b, c]} />);
+    expect(html.match(/\ssrc="/g)?.length).toBe(1);
+    expect(html.match(/\ssrcSet="/g)?.length).toBe(1);
+    expect(html).toContain(`src="${a}"`);
+    expect(html).not.toContain(`src="${b}"`);
+    expect(html).not.toContain(`src="${c}"`);
+  });
+});

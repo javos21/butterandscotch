@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 
 import { PhotoQueueFullError, createPhotoQueue } from "@/lib/storage/photo-queue";
 
@@ -43,5 +43,14 @@ describe("createPhotoQueue", () => {
       }),
     ).rejects.toThrow("boom");
     await expect(queue.run(async () => "ok")).resolves.toBe("ok");
+  });
+});
+
+describe("photoQueue", () => {
+  test("is one shared queue even when the module is loaded again", async () => {
+    const first = await import("@/lib/storage/photo-queue");
+    vi.resetModules();
+    const second = await import("@/lib/storage/photo-queue");
+    expect(second.photoQueue).toBe(first.photoQueue);
   });
 });

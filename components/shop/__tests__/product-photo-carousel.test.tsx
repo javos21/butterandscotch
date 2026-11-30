@@ -57,3 +57,20 @@ describe("ProductPhotoCarousel", () => {
     expect(html).toContain("hidden sm:flex");
   });
 });
+
+describe("ItemPhoto loading", () => {
+  test("priority makes the photo eager, without the deprecated next/image priority", () => {
+    const html = renderToStaticMarkup(
+      <ItemPhoto src={a} name="Cake" sizes="640px" variant="large" className="aspect-[4/3]" priority />,
+    );
+    expect(html).toContain('loading="eager"');
+    expect(html).not.toContain('loading="lazy"');
+  });
+
+  test("without priority the photo stays lazy", () => {
+    const html = renderToStaticMarkup(
+      <ItemPhoto src={a} name="Cake" sizes="640px" variant="large" className="aspect-[4/3]" />,
+    );
+    expect(html).toContain('loading="lazy"');
+  });
+});

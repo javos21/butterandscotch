@@ -39,7 +39,7 @@ export function ItemPhoto({
           alt={name}
           fill
           sizes={sizes}
-          priority={priority}
+          loading={priority ? "eager" : undefined}
           unoptimized={sized}
           className="object-cover"
         />

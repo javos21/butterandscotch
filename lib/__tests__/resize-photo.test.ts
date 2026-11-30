@@ -16,6 +16,13 @@ const input400x300 = await sharp({
   .jpeg()
   .toBuffer();
 
+// 36 million pixels: over the 30 million cap, so it is refused before decoding.
+const input6000x6000 = await sharp({
+  create: { width: 6000, height: 6000, channels: 3, background: "#c08040" },
+})
+  .png()
+  .toBuffer();
+
 describe("resizePhotoPair", () => {
   test("makes a large and a small WebP within the product sizes", async () => {
     const { large, small } = await resizePhotoPair(input3000x2000, "product");
@@ -26,5 +33,9 @@ describe("resizePhotoPair", () => {
   test("never enlarges a small photo", async () => {
     const { large } = await resizePhotoPair(input400x300, "hero");
     expect((await sharp(large).metadata()).width).toBe(400);
+  });
+
+  test("refuses an image over the pixel cap before decoding it", async () => {
+    await expect(resizePhotoPair(input6000x6000, "product")).rejects.toThrow();
   });
 });

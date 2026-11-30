@@ -1,9 +1,6 @@
 import { z } from "zod";
 import { parsePriceCents } from "@/lib/admin/price";
-import { PHOTO_TYPE_ERROR, removePhotoFiles } from "@/lib/admin/photo-list";
-
-export { PHOTO_MAX_BYTES, PHOTO_READ_ERROR, PHOTO_SIZE_ERROR, PHOTO_TYPE_ERROR } from "@/lib/admin/photo-list";
-export type { PhotoFile } from "@/lib/admin/photo-list";
+import { removePhotoFiles } from "@/lib/admin/photo-list";
 
 /** What the product form sends. Price is the  text staff typed; flavours are one per line. */
 export type ProductInput = {
@@ -41,8 +38,7 @@ export type ProductField =
   | "unitLabel"
   | "allergenNote"
   | "flavours"
-  | "maxQty"
-  | "photo";
+  | "maxQty";
 
 export type ProductResult = { ok: true; id: string } | { error: string; field?: ProductField };
 
@@ -65,11 +61,6 @@ export type ProductRepo = {
 };
 
 export const NOT_FOUND = "This item no longer exists — refresh the page.";
-/** The placeholder shown for a new item until a photo is uploaded (DESIGN.md: never a fake photo). */
-export function placeholderImage(name: string): string {
-  return `https://placehold.co/800x800/F5EFE6/8B1E1E.png?text=${encodeURIComponent(name).replace(/%20/g, "+")}`;
-}
-
 const MESSAGES: Record<ProductField, string> = {
   sectionId: "Choose a menu section.",
   name: "Enter a name (2–80 characters).",
@@ -79,7 +70,6 @@ const MESSAGES: Record<ProductField, string> = {
   allergenNote: "Keep the allergen note under 80 characters.",
   flavours: "Up to 8 flavours, one per line, each under 40 characters.",
   maxQty: "Most per order must be a whole number from 1 to 100.",
-  photo: PHOTO_TYPE_ERROR,
 };
 
 const flavourList = (text: string) =>
@@ -126,7 +116,7 @@ export function parseProduct(input: ProductInput): { values: ProductValues } | {
   };
 }
 
-/** Adds a new item (placeholder photo, last in its section) or saves an existing one. */
+/** Adds a new item (no photos yet, last in its section) or saves an existing one. */
 export async function saveProduct(input: ProductInput, deps: { repo: ProductRepo }): Promise<ProductResult> {
   const parsed = parseProduct(input);
   if ("error" in parsed) return parsed;
@@ -158,7 +148,7 @@ export async function setProductFlags(
 }
 
 /**
- * Deletes a menu item and its photo. Past orders keep their own copy of the item's name and price, so
+ * Deletes a menu item and its photos. Past orders keep their own copy of the item's name and price, so
  * their records do not change. The photo is removed only after the item is gone.
  */
 export async function deleteProduct(

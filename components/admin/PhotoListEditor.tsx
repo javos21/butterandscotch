@@ -63,6 +63,13 @@ export function PhotoListEditor({
   const [error, setError] = useState<string | undefined>();
   const [fileErrors, setFileErrors] = useState<string[]>([]);
   const [confirmUrl, setConfirmUrl] = useState<string | null>(null);
+  // Kept after the dialog closes, so its title does not change to "photo 0" during the close animation.
+  const [removeNumber, setRemoveNumber] = useState(0);
+
+  const openRemove = (url: string) => {
+    setRemoveNumber(shown.indexOf(url) + 1);
+    setConfirmUrl(url);
+  };
 
   const full = shown.length >= PHOTO_LIST_MAX;
 
@@ -142,8 +149,6 @@ export function PhotoListEditor({
     router.refresh();
   }
 
-  const removeNumber = confirmUrl === null ? 0 : shown.indexOf(confirmUrl) + 1;
-
   return (
     <section aria-labelledby={`${id}-heading`} className="rounded-xl border bg-card">
       <SectionHeader id={`${id}-heading`} title={title} description={description} />
@@ -197,7 +202,7 @@ export function PhotoListEditor({
                     className="min-h-11 min-w-11 text-destructive hover:text-destructive"
                     aria-label={`Remove photo ${number}`}
                     disabled={busy}
-                    onClick={() => setConfirmUrl(url)}
+                    onClick={() => openRemove(url)}
                   >
                     <X className="size-4" aria-hidden="true" />
                   </Button>

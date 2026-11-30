@@ -32,12 +32,6 @@ function heroList() {
   return { get: () => getHeroPhotos(), set: (urls: string[]) => setHeroPhotos(urls) };
 }
 
-/**
- * Message for a hero photo list that cannot be read. getHeroPhotos throws rather than returning
- * null, so a missing settings row surfaces as SAVE_FAILED_ERROR via saveHeroPhotos.
- */
-const HERO_NOT_FOUND = "Settings couldn't be loaded. Refresh the page.";
-
 /** Turns an unexpected throw (e.g. the database is down) into a message the owner can see. */
 async function saveHeroPhotos(run: () => Promise<PhotoListResult>): Promise<PhotoListResult> {
   try {
@@ -94,7 +88,7 @@ export async function addHeroPhotoAction(formData: FormData): Promise<PhotoListR
         resize: resizePhotoPair,
         queue: photoQueue,
         now: () => new Date(),
-        notFound: HERO_NOT_FOUND,
+        notFound: SAVE_FAILED_ERROR,
       },
     );
   });
@@ -106,7 +100,7 @@ export async function addHeroPhotoAction(formData: FormData): Promise<PhotoListR
 export async function removeHeroPhotoAction(input: { url: string }): Promise<PhotoListResult> {
   await requireStaff();
   const result = await saveHeroPhotos(() =>
-    removePhoto({ url: input.url }, { list: heroList(), storage: photoStorage(), notFound: HERO_NOT_FOUND }),
+    removePhoto({ url: input.url }, { list: heroList(), storage: photoStorage(), notFound: SAVE_FAILED_ERROR }),
   );
   refreshSite();
   return result;
@@ -116,7 +110,7 @@ export async function removeHeroPhotoAction(input: { url: string }): Promise<Pho
 export async function reorderHeroPhotosAction(input: { urls: string[] }): Promise<PhotoListResult> {
   await requireStaff();
   const result = await saveHeroPhotos(() =>
-    reorderPhotos({ urls: input.urls }, { list: heroList(), notFound: HERO_NOT_FOUND }),
+    reorderPhotos({ urls: input.urls }, { list: heroList(), notFound: SAVE_FAILED_ERROR }),
   );
   refreshSite();
   return result;

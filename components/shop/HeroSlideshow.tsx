@@ -2,7 +2,15 @@
 
 import { Pause, Play } from "lucide-react";
 import { useEffect, useState, type FocusEvent } from "react";
-import { FADE_MS, SLIDE_INTERVAL_MS, nextSlide, shouldAutoplay, togglePlay, wantsToPlay } from "@/lib/photos/slideshow";
+import {
+  FADE_MS,
+  SLIDE_INTERVAL_MS,
+  nextSlide,
+  shouldAutoplay,
+  slidesToLoad,
+  togglePlay,
+  wantsToPlay,
+} from "@/lib/photos/slideshow";
 import { isSizedPhoto, smallPhotoUrl } from "@/lib/photos/photo-url";
 
 const SIZES = "(min-width: 1152px) 1120px, 100vw";
@@ -11,6 +19,7 @@ const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 /**
  * The home page hero: the owner's photos, one at a time in a stacked box that fades every
  * few seconds. Sized photos load directly (not through the image optimizer) at two widths.
+ * Only the first photo downloads up front; the others load as the slideshow reaches them.
  * A pause/play button shows when there is more than one photo.
  */
 export function HeroSlideshow({ urls }: { urls: string[] }) {
@@ -22,8 +31,12 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [userPaused, setUserPaused] = useState(false);
   const [userPlayed, setUserPlayed] = useState(false);
+  // False until the browser-only checks below have run, so the first render never starts playing.
+  const [ready, setReady] = useState(false);
+  // Slide indexes whose photos may download. Photos are never unloaded once requested.
+  const [loaded, setLoaded] = useState<number[]>([0]);
 
-  const playing = shouldAutoplay({ count, reducedMotion, userPaused, hovered, focused, hidden, userPlayed });
+  const playing = ready && shouldAutoplay({ count, reducedMotion, userPaused, hovered, focused, hidden, userPlayed });
   // The button follows the visitor's intent, not the effective state: hovering or focusing it must not flip its label.
   const intent = wantsToPlay({ reducedMotion, userPaused, userPlayed });
 
@@ -36,12 +49,15 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
   }, []);
 
   useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const query = window.matchMedia(REDUCED_MOTION);
-    const onChange = () => setReducedMotion(query.matches);
+    const query =
+      typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(REDUCED_MOTION) : null;
+    const onChange = () => {
+      setReducedMotion(query?.matches ?? false);
+      setReady(true);
+    };
     onChange();
-    query.addEventListener("change", onChange);
-    return () => query.removeEventListener("change", onChange);
+    query?.addEventListener("change", onChange);
+    return () => query?.removeEventListener("change", onChange);
   }, []);
 
   useEffect(() => {
@@ -50,10 +66,13 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
     return () => window.clearInterval(timer);
   }, [playing, count]);
 
-  if (count === 0) return null;
+  const current = count > 0 ? index % count : 0;
 
-  const current = index % count;
-  const upcoming = nextSlide(current, count);
+  // Adjusted during render (not in an effect) so the set is right before the slide that needs it shows.
+  const wanted = slidesToLoad(loaded, current, count, playing);
+  if (wanted.join() !== loaded.join()) setLoaded(wanted);
+
+  if (count === 0) return null;
 
   const onFocus = (event: FocusEvent<HTMLElement>) => {
     if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
@@ -83,7 +102,7 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
       <div className="relative overflow-hidden aspect-[4/3] md:aspect-[21/9] md:rounded-[22px] bg-cream-warm">
         {urls.map((url, i) => {
           const sized = isSizedPhoto(url);
-          const loading = i === current || i === upcoming ? ("eager" as const) : ("lazy" as const);
+          const loading = i === current || i === nextSlide(current, count) ? ("eager" as const) : ("lazy" as const);
           const visible = i === current;
           const className = `absolute inset-0 h-full w-full object-cover ${reducedMotion ? "" : "transition-opacity"} ${
             visible ? "opacity-100" : "opacity-0"
@@ -91,6 +110,10 @@ export function HeroSlideshow({ urls }: { urls: string[] }) {
           const style = reducedMotion ? undefined : { transitionDuration: `${FADE_MS}ms` };
           const fetchPriority = i === 0 ? ("high" as const) : undefined;
           const ariaHidden = visible ? undefined : true;
+          if (!loaded.includes(i)) {
+            // Not requested yet: an empty slot keeps the stacking and the fade without downloading the photo.
+            return <div key={url} className={className} style={style} aria-hidden />;
+          }
           // Sized photos are served as-is from storage at two widths; the optimizer must not resize them.
           return sized ? (
             // eslint-disable-next-line @next/next/no-img-element -- sized photos are pre-resized in storage; the optimizer would resize them per view

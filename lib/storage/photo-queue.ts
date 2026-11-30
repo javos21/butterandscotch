@@ -32,5 +32,9 @@ export function createPhotoQueue(maxWaiting: number): { run<T>(job: () => Promis
   };
 }
 
-/** Process-wide queue for photo uploads: one encode at a time, at most three waiting. */
-export const photoQueue = createPhotoQueue(3);
+/**
+ * Process-wide queue for photo uploads: one encode at a time, at most three waiting. It lives on
+ * globalThis so that every copy of this module (for example after a dev hot reload) shares one queue.
+ */
+const g = globalThis as typeof globalThis & { __photoQueue?: ReturnType<typeof createPhotoQueue> };
+export const photoQueue: ReturnType<typeof createPhotoQueue> = (g.__photoQueue ??= createPhotoQueue(3));
