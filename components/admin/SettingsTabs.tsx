@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { CalendarClock, CreditCard, MapPin, MessageCircle, type LucideIcon } from "lucide-react";
+import { CalendarClock, CreditCard, Images, MapPin, MessageCircle, type LucideIcon } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SETTINGS_TABS, type SettingsTab } from "@/lib/admin/settings-tabs";
 
 const TAB_META: Record<SettingsTab, { label: string; icon: LucideIcon }> = {
   ordering: { label: "Ordering", icon: CalendarClock },
+  home: { label: "Home page", icon: Images },
   pickup: { label: "Pickup", icon: MapPin },
   payment: { label: "Payment", icon: CreditCard },
   contact: { label: "Contact", icon: MessageCircle },
@@ -36,7 +37,7 @@ export function SettingsTabs({
 
   return (
     <Tabs value={tab} onValueChange={change} className="gap-6">
-      <TabsList className="grid h-auto w-full grid-cols-4 gap-1 p-1">
+      <TabsList className="grid h-auto w-full grid-cols-5 gap-1 p-1">
         {SETTINGS_TABS.map((value) => {
           const { label, icon: Icon } = TAB_META[value];
           return (

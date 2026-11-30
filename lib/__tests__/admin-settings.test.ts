@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { parseSettingsTab } from "@/lib/admin/settings-tabs";
 import {
   blockDates,
   settingsPatchSchema,
@@ -260,5 +261,16 @@ describe("unblockDate", () => {
     const result = await unblockDate("1 Dec", deps);
     expect(result).toMatchObject({ error: expect.any(String) });
     expect(calls.deletes).toHaveLength(0);
+  });
+});
+
+describe("parseSettingsTab", () => {
+  test("accepts the home tab", () => {
+    expect(parseSettingsTab("home")).toBe("home");
+  });
+
+  test("falls back to ordering for unknown or missing tabs", () => {
+    expect(parseSettingsTab("nope")).toBe("ordering");
+    expect(parseSettingsTab(undefined)).toBe("ordering");
   });
 });

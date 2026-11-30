@@ -39,6 +39,7 @@ export default async function AdminSettingsPage({ searchParams }: PageProps<"/ad
               <PolicySection settings={settings} />
             </>
           ),
+          home: <></>,
           pickup: <PickupSection settings={settings} />,
           payment: <BankSection settings={settings} />,
           contact: <ContactSection settings={settings} />,
