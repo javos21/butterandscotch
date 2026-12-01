@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   balance,
   isValidQuantity,
-  manualLineTotalCents,
   manualSubtotalCents,
   parseAmountToCents,
 } from "@/lib/manual-orders/math";
@@ -34,14 +33,9 @@ describe("quantity and line maths", () => {
     expect(isValidQuantity(1.5)).toBe(false);
   });
 
-  it("multiplies unit price by quantity and sums the lines", () => {
-    expect(manualLineTotalCents(1000, 150)).toBe(150000);
-    expect(
-      manualSubtotalCents([
-        { unitCents: 1000, quantity: 150 },
-        { unitCents: 2500, quantity: 4 },
-      ]),
-    ).toBe(160000);
+  it("sums the line amounts; quantity never multiplies them", () => {
+    // 12 red label cupcakes for $500 and a cake for $1,000.
+    expect(manualSubtotalCents([{ amountCents: 50000 }, { amountCents: 100000 }])).toBe(150000);
     expect(manualSubtotalCents([])).toBe(0);
   });
 });

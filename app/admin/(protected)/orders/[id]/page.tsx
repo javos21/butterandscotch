@@ -31,7 +31,7 @@ import { getAdminOrder } from "@/lib/admin/queries";
 import { requireStaff } from "@/lib/auth/require-staff";
 import { trinidadToday, TT_TIME_ZONE } from "@/lib/dates";
 import { formatFulfilDate } from "@/lib/format-date";
-import { formatMoney, lineTotal } from "@/lib/money";
+import { formatMoney } from "@/lib/money";
 import { waLink } from "@/lib/phone";
 import type { OrderStatus } from "@/lib/order-status";
 import { cn } from "@/lib/utils";
@@ -352,7 +352,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
                   </span>
                 </span>
                 <span className="shrink-0 text-sm font-semibold tabular-nums">
-                  {formatMoney(lineTotal(item.unitPriceCents, item.quantity))}
+                  {formatMoney(item.lineTotalCents)}
                 </span>
               </li>
             ))}

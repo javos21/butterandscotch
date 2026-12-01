@@ -133,14 +133,14 @@ isOneToOne: false
                   ]
                 },"order_items": {
                   Row: {
-                    "flavour": string | null,"id": string,"item_id": string | null,"item_name": string,"order_id": string,"quantity": number,"unit_label": string,"unit_price_cents": number
+                    "flavour": string | null,"id": string,"item_id": string | null,"item_name": string,"line_total_cents": number | null,"order_id": string,"quantity": number,"unit_label": string,"unit_price_cents": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "flavour"?: string | null,"id"?: string,"item_id"?: string | null,"item_name": string,"order_id": string,"quantity": number,"unit_label": string,"unit_price_cents": number
+                    "flavour"?: string | null,"id"?: string,"item_id"?: string | null,"item_name": string,"line_total_cents"?: number | null,"order_id": string,"quantity": number,"unit_label": string,"unit_price_cents": number
                   }
                   Update: {
-                    "flavour"?: string | null,"id"?: string,"item_id"?: string | null,"item_name"?: string,"order_id"?: string,"quantity"?: number,"unit_label"?: string,"unit_price_cents"?: number
+                    "flavour"?: string | null,"id"?: string,"item_id"?: string | null,"item_name"?: string,"line_total_cents"?: number | null,"order_id"?: string,"quantity"?: number,"unit_label"?: string,"unit_price_cents"?: number
                   }
                   Relationships: [
                     {

@@ -1,4 +1,5 @@
 import "server-only";
+import { isPricedPerLine, orderLineTotal } from "@/lib/money";
 import { getAdminCounts } from "@/lib/admin/counts";
 import { lastDayOfMonth } from "@/lib/admin/home-calendar";
 import type { OrderStatus } from "@/lib/order-status";
@@ -268,7 +269,7 @@ export type AdminOrderDetail = {
   subtotalCents: number;
   adjustmentsCents: number;
   totalCents: number;
-  items: { name: string; flavour: string | null; unitLabel: string; quantity: number; unitPriceCents: number }[];
+  items: { name: string; flavour: string | null; unitLabel: string; quantity: number; unitPriceCents: number; lineTotalCents: number }[];
   latestPayment: {
     id: string;
     status: "submitted" | "confirmed" | "rejected";
@@ -327,9 +328,10 @@ export async function getAdminOrder(id: string): Promise<AdminOrderDetail | null
       .map((item) => ({
         name: item.item_name,
         flavour: item.flavour,
-        unitLabel: item.unit_label,
+        unitLabel: isPricedPerLine(item) ? "" : item.unit_label,
         quantity: item.quantity,
         unitPriceCents: item.unit_price_cents,
+        lineTotalCents: orderLineTotal(item),
       })),
     latestPayment: latest
       ? {

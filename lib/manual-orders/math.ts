@@ -1,6 +1,7 @@
 /**
  * Pure money rules for manual orders (see docs/superpowers/specs/2026-11-28-manual-orders-design.md).
- * Amounts are TTD cents. The owner types a decimal amount per unit; nothing here touches the database.
+ * Amounts are TTD cents. The owner types one amount for each whole line ("12 cupcakes, $500"); the
+ * quantity is kept for records only. Nothing here touches the database.
  */
 
 export const MAX_LINE_QUANTITY = 10000;
@@ -23,13 +24,9 @@ export function isValidQuantity(quantity: number): boolean {
   return Number.isInteger(quantity) && quantity >= 1 && quantity <= MAX_LINE_QUANTITY;
 }
 
-/** Line total is unit price times quantity. */
-export function manualLineTotalCents(unitCents: number, quantity: number): number {
-  return unitCents * quantity;
-}
-
-export function manualSubtotalCents(lines: { unitCents: number; quantity: number }[]): number {
-  return lines.reduce((sum, line) => sum + manualLineTotalCents(line.unitCents, line.quantity), 0);
+/** The order subtotal is the sum of the line amounts. Quantity never multiplies the amount. */
+export function manualSubtotalCents(lines: { amountCents: number }[]): number {
+  return lines.reduce((sum, line) => sum + line.amountCents, 0);
 }
 
 export type Balance = {

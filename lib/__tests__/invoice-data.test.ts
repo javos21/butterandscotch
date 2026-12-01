@@ -28,6 +28,15 @@ describe("buildInvoiceData", () => {
     expect(data.location).toBe("West");
   });
 
+  it("shows a line priced as a whole with its amount and no unit price", () => {
+    const data = buildInvoiceData(
+      { ...ORDER, lines: [{ description: "Red label cupcakes", quantity: 12, unitCents: 0, lineTotalCents: 50000 }] },
+      [],
+      CONTEXT,
+    );
+    expect(data.lines).toEqual([{ description: "Red label cupcakes", quantity: 12, unitCents: null, lineTotalCents: 50000 }]);
+  });
+
   it("shows no balance once marked paid in full", () => {
     const data = buildInvoiceData({ ...ORDER, paidInFull: true }, [{ receivedOn: "2026-11-30", amountCents: 100000 }], CONTEXT);
     expect(data.balanceCents).toBe(0);

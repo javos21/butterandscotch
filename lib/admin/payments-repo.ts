@@ -43,6 +43,7 @@ export async function fetchOrder(column: "id" | "access_token", value: string): 
         flavour: item.flavour,
         quantity: item.quantity,
         unitPriceCents: item.unit_price_cents,
+        lineTotalCents: item.line_total_cents,
       })),
   };
 }

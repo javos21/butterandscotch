@@ -19,7 +19,8 @@ export type ReceiptData = {
     name: string;
     flavour: string | null;
     quantity: number;
-    unitPriceCents: number;
+    /** Null for a line priced as a whole (manual orders), which has no unit price to show. */
+    unitPriceCents: number | null;
     lineTotalCents: number;
   }[];
   adjustmentsCents: number;
@@ -40,6 +41,8 @@ export type ReceiptOrder = {
     flavour: string | null;
     quantity: number;
     unitPriceCents: number;
+    /** Set when the line is priced as a whole (manual orders); otherwise unit price times quantity. */
+    lineTotalCents?: number | null;
   }[];
 };
 
@@ -59,8 +62,8 @@ export function buildReceiptData(
       name: item.name,
       flavour: item.flavour,
       quantity: item.quantity,
-      unitPriceCents: item.unitPriceCents,
-      lineTotalCents: item.unitPriceCents * item.quantity,
+      unitPriceCents: item.lineTotalCents != null ? null : item.unitPriceCents,
+      lineTotalCents: item.lineTotalCents ?? item.unitPriceCents * item.quantity,
     })),
     adjustmentsCents: order.adjustmentsCents,
     totalCents: order.totalCents,

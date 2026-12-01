@@ -1,4 +1,5 @@
 import "server-only";
+import { isPricedPerLine, orderLineTotal } from "@/lib/money";
 import { getBankDetails, getPublicSettings } from "@/lib/data/settings";
 import { paymentOpen, STATUS_LABEL, type OrderStatus } from "@/lib/order-status";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -119,8 +120,8 @@ export async function getOrderView(token: string): Promise<OrderView | null> {
       name: item.item_name,
       flavour: item.flavour,
       quantity: item.quantity,
-      unitLabel: item.unit_label,
-      lineTotalCents: item.unit_price_cents * item.quantity,
+      unitLabel: isPricedPerLine(item) ? "" : item.unit_label,
+      lineTotalCents: orderLineTotal(item),
     })),
     subtotalCents: data.subtotal_cents,
     adjustmentsCents: data.adjustments_cents,
