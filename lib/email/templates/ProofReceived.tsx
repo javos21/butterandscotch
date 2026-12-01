@@ -1,4 +1,4 @@
-import { EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
 import type { ProofReceivedData } from "@/lib/email/types";
 import { formatMoney } from "@/lib/money";
 
@@ -18,9 +18,7 @@ export default function ProofReceived({
         Our team will check it against your bank transfer. Once they do, your order is confirmed
         and we will let you know.
       </p>
-      <p>
-        <a href={`${siteUrl()}/order/${token}`}>View your order</a>
-      </p>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );
 }

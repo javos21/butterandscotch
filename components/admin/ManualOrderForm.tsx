@@ -11,9 +11,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { MAX_LINES, parseAmountToCents, manualLineTotalCents, manualSubtotalCents } from "@/lib/manual-orders/math";
+import { MAX_LINES, parseAmountToCents, manualSubtotalCents } from "@/lib/manual-orders/math";
 import { formatMoney } from "@/lib/money";
-import { cn } from "@/lib/utils";
 
 type Line = { key: number; description: string; quantity: string; amount: string };
 
@@ -26,7 +25,8 @@ function newLine(): Line {
 }
 
 /**
- * Staff create a manual order: free-text lines with a description, quantity and amount per unit.
+ * Staff create a manual order: free-text lines with a description, a quantity (for records) and one
+ * amount for the whole line, e.g. "12 red label cupcakes, $500".
  * The server re-checks everything; the live totals here are for the owner to read while typing.
  */
 export function ManualOrderForm({ today, pickupLocations }: Props) {
@@ -57,16 +57,16 @@ export function ManualOrderForm({ today, pickupLocations }: Props) {
 
   const parsedLines = lines.map((line) => {
     const quantity = Number(line.quantity);
-    const unitCents = parseAmountToCents(line.amount);
+    const amountCents = parseAmountToCents(line.amount);
     const valid =
       line.description.trim().length > 0 &&
       Number.isInteger(quantity) &&
       quantity >= 1 &&
       quantity <= 10000 &&
-      unitCents !== null;
-    return { quantity, unitCents: unitCents ?? 0, valid, lineTotal: unitCents === null ? 0 : manualLineTotalCents(unitCents, quantity) };
+      amountCents !== null;
+    return { quantity, amountCents: amountCents ?? 0, valid };
   });
-  const subtotalCents = manualSubtotalCents(parsedLines.map((l) => ({ unitCents: l.unitCents, quantity: l.quantity || 0 })));
+  const subtotalCents = manualSubtotalCents(parsedLines);
 
   function updateLine(key: number, patch: Partial<Line>) {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
@@ -99,7 +99,7 @@ export function ManualOrderForm({ today, pickupLocations }: Props) {
           lines: lines.map((line, index) => ({
             description: line.description,
             quantity: parsedLines[index]?.quantity ?? 0,
-            unitCents: parsedLines[index]?.unitCents ?? 0,
+            amountCents: parsedLines[index]?.amountCents ?? 0,
           })),
         }),
       );
@@ -194,11 +194,10 @@ export function ManualOrderForm({ today, pickupLocations }: Props) {
         </CardHeader>
         <CardContent className="gap-3">
           <p className="text-sm text-muted-foreground">
-            Type what the client ordered. The amount is the price for one unit.
+            Type what the client ordered and the price for the whole line, e.g. 12 red label cupcakes, $500.
           </p>
           <ul className="space-y-3">
             {lines.map((line, index) => {
-              const parsed = parsedLines[index];
               return (
                 <li key={line.key} className="space-y-2 rounded-xl border bg-muted/40 p-3">
                   <div className="flex items-start gap-2">
@@ -224,7 +223,7 @@ export function ManualOrderForm({ today, pickupLocations }: Props) {
                       <Trash2 className="size-4" aria-hidden="true" />
                     </Button>
                   </div>
-                  <div className="grid grid-cols-3 gap-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-2">
                       <Label htmlFor={`line-${line.key}-qty`}>Qty</Label>
                       <Input
@@ -235,8 +234,8 @@ export function ManualOrderForm({ today, pickupLocations }: Props) {
                         className={inputClass}
                       />
                     </div>
-                    <div className="col-span-1 space-y-2">
-                      <Label htmlFor={`line-${line.key}-amt`}>Amount each</Label>
+                    <div className="space-y-2">
+                      <Label htmlFor={`line-${line.key}-amt`}>Amount</Label>
                       <Input
                         id={`line-${line.key}-amt`}
                         inputMode="decimal"
@@ -245,12 +244,6 @@ export function ManualOrderForm({ today, pickupLocations }: Props) {
                         placeholder="0.00"
                         className={inputClass}
                       />
-                    </div>
-                    <div className="space-y-2">
-                      <span className="block text-sm font-medium">Line total</span>
-                      <p className={cn("flex min-h-11 items-center text-sm font-semibold tabular-nums", parsed?.valid ? "text-foreground" : "text-muted-foreground")}>
-                        {parsed?.valid ? formatMoney(parsed.lineTotal) : "—"}
-                      </p>
                     </div>
                   </div>
                 </li>

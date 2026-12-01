@@ -1,4 +1,4 @@
-import { EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
 import { formatFulfilDate } from "@/lib/format-date";
 import type { DateChangedData } from "@/lib/email/types";
 
@@ -19,9 +19,7 @@ export default function DateChanged({
           <strong>New date: {formatFulfilDate(newDate)}</strong>
         </li>
       </ul>
-      <p>
-        <a href={`${siteUrl()}/order/${token}`}>View your order</a>
-      </p>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );
 }

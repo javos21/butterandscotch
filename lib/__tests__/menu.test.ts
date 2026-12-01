@@ -61,7 +61,7 @@ function readMenu(relPath: string): SeedMenu {
       "\\s*'\\{([^}]*)\\}',",
       "\\s*(\\d+),",
       "\\s*(true|false),",
-      "\\s*(\\d+)\\s*\\)",
+      "\\s*(\\d+)(?:,\\s*(?:'\\{\\}'|array\\['[^']*'\\]))?\\s*\\)",
     ].join(""),
     "g",
   );

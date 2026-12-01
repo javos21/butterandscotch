@@ -53,14 +53,14 @@ export function productsRepo(): ProductRepo {
       return (data ?? []).length === 1;
     },
 
-    async getImage(id) {
-      const { data, error } = await db.from("items").select("image_url").eq("id", id).maybeSingle();
+    async getPhotos(id) {
+      const { data, error } = await db.from("items").select("photo_urls").eq("id", id).maybeSingle();
       if (error) throw new Error(error.message);
-      return data ? { imageUrl: data.image_url } : null;
+      return data ? data.photo_urls : null;
     },
 
-    async setImage(id, imageUrl) {
-      const { error } = await db.from("items").update({ image_url: imageUrl }).eq("id", id);
+    async setPhotos(id, urls) {
+      const { error } = await db.from("items").update({ photo_urls: urls }).eq("id", id);
       if (error) throw new Error(error.message);
     },
   };

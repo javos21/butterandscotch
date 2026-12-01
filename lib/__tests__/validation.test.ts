@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { checkoutFieldError, checkoutSchema } from "@/lib/validation";
+import { checkoutFieldError, checkoutSchema, fullName } from "@/lib/validation";
 
 const ITEM_ID = "11111111-1111-4111-8111-111111111111";
 
@@ -21,6 +21,12 @@ describe("checkoutSchema", () => {
     expect(parsed.email).toBe("ana@example.com");
     expect(parsed.phone).toBe("+1-868-123-4567");
     expect(parsed.broadcastOptIn).toBe(false);
+  });
+
+  test("joins first and last name into one trimmed name", () => {
+    expect(fullName(" Javed ", " Ali ")).toBe("Javed Ali");
+    expect(fullName("Mary  Ann", "De  Silva")).toBe("Mary Ann De Silva");
+    expect(fullName("Javed", "  ")).toBe("Javed");
   });
 
   test("saves blank allergies as None", () => {

@@ -86,7 +86,7 @@ export function ReceiptDocument({ data, logo }: { data: ReceiptData; logo: Buffe
                 {line.flavour && <Text style={{ color: MUTED }}>{line.flavour}</Text>}
               </View>
               <Text style={styles.colQty}>{line.quantity}</Text>
-              <Text style={styles.colPrice}>{formatMoney(line.unitPriceCents)}</Text>
+              <Text style={styles.colPrice}>{line.unitPriceCents === null ? "—" : formatMoney(line.unitPriceCents)}</Text>
               <Text style={styles.colTotal}>{formatMoney(line.lineTotalCents)}</Text>
             </View>
           ))}

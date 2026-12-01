@@ -39,8 +39,8 @@ export function manualOrderRepo(): ManualOrderRepo {
         order_data: snakeOrder(order),
         items: lines.map((line) => ({
           item_name: line.description,
-          unit_price_cents: line.unitCents,
           quantity: line.quantity,
+          line_total_cents: line.amountCents,
         })),
       });
       if (error) throw new Error(error.message);
@@ -97,6 +97,7 @@ export function manualPaymentRepo(): ManualPaymentRepo & {
             flavour: item.flavour,
             quantity: item.quantity,
             unitPriceCents: item.unit_price_cents,
+            lineTotalCents: item.line_total_cents,
           })),
       };
     },

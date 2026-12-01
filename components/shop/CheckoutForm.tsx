@@ -19,7 +19,7 @@ import { formatFulfilDate } from "@/lib/format-date";
 import { formatMoney } from "@/lib/money";
 import { waLink } from "@/lib/phone";
 import { randomId } from "@/lib/uuid";
-import { PICKUP_LOCATIONS, checkoutFieldError, type CheckoutField } from "@/lib/validation";
+import { PICKUP_LOCATIONS, checkoutFieldError, fullName, type CheckoutField } from "@/lib/validation";
 import { deliveryFeeSentence, ODELIVER_FEE_URL } from "@/lib/checkout-copy";
 
 const feeSentence = deliveryFeeSentence(ODELIVER_FEE_URL);
@@ -35,8 +35,6 @@ const PAYMENT_POLICY_NOTE =
   "We want to ensure you get your treats for when you need them, so don't forget that your order is only confirmed once proof of payment is received and confirmed. Orders need a 5 day lead time.";
 
 export type CheckoutFormProps = {
-  /** Menu items with an allergen note, named in the allergies help text. */
-  allergenNotes: { name: string; note: string }[];
   leadDays: number;
   today: string;
   unavailable: string[];
@@ -51,7 +49,7 @@ export type CheckoutFormProps = {
 type Fulfilment = "pickup" | "delivery";
 
 /** One message per field, plus a form-level message for failures that belong to no field. */
-type Errors = Partial<Record<CheckoutField, string>> & { form?: string };
+type Errors = Partial<Record<CheckoutField, string>> & { form?: string; firstName?: string; lastName?: string };
 
 const GENERIC_ERROR = "We couldn’t place your order. Please try again — your details are still here.";
 
@@ -69,9 +67,11 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-/** The checkout: cart, details, pickup or delivery, date, allergies, broadcast opt-in, policy and the place-order button. */
+/**
+ * The checkout: cart, details, pickup or delivery, date, community opt-in, then the order policy
+ * (with the allergies question) and the place-order button.
+ */
 export function CheckoutForm({
-  allergenNotes,
   leadDays,
   today,
   unavailable,
@@ -87,7 +87,8 @@ export function CheckoutForm({
   const [placed, setPlaced] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
 
-  const [name, setName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
@@ -115,10 +116,19 @@ export function CheckoutForm({
     event.preventDefault();
     setErrors({});
 
+    if (!firstName.trim()) {
+      setErrors({ firstName: "Please enter your first name." });
+      return;
+    }
+    if (!lastName.trim()) {
+      setErrors({ lastName: "Please enter your last name." });
+      return;
+    }
+
     // The same rules the server applies (phone normalisation, lengths, date), so a problem is
     // shown beside its field before the order is sent.
     const input = {
-      name,
+      name: fullName(firstName, lastName),
       email,
       phone,
       fulfilment:
@@ -235,10 +245,33 @@ export function CheckoutForm({
 
       <section className="space-y-5 rounded-[22px] border border-olive-line bg-card-cream p-4 sm:p-6">
         <h2 className="font-display text-2xl leading-tight text-crimson-deep">Your details</h2>
-        <div className="space-y-2">
-          <Label htmlFor="name">Name</Label>
-          <Input id="name" name="name" autoComplete="name" required aria-invalid={!!errors.name} value={name} onChange={(e) => setName(e.target.value)} />
-          <FieldError message={errors.name} />
+        <div className="grid gap-5 sm:grid-cols-2 sm:gap-4">
+          <div className="space-y-2">
+            <Label htmlFor="first-name">First name</Label>
+            <Input
+              id="first-name"
+              name="firstName"
+              autoComplete="given-name"
+              required
+              aria-invalid={!!(errors.firstName || errors.name)}
+              value={firstName}
+              onChange={(e) => setFirstName(e.target.value)}
+            />
+            <FieldError message={errors.firstName ?? errors.name} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="last-name">Last name</Label>
+            <Input
+              id="last-name"
+              name="lastName"
+              autoComplete="family-name"
+              required
+              aria-invalid={!!errors.lastName}
+              value={lastName}
+              onChange={(e) => setLastName(e.target.value)}
+            />
+            <FieldError message={errors.lastName} />
+          </div>
         </div>
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
@@ -339,32 +372,8 @@ export function CheckoutForm({
         )}
       </section>
 
-      <section className="space-y-5 rounded-[22px] border border-olive-line bg-card-cream p-4 sm:p-6">
-        <h2 className="font-display text-2xl leading-tight text-crimson-deep">Allergies</h2>
-        <div className="space-y-2">
-          <Label htmlFor="allergies">Allergies or dietary needs</Label>
-          <div className="text-sm text-muted-foreground">
-            {ALLERGY_DISCLAIMER}
-            {allergenNotes.length > 0 && (
-              <>
-                {" "}Items with allergen notes:
-                <ul className="mt-1 list-disc pl-5">
-                  {allergenNotes.map((item) => (
-                    <li key={item.name}>
-                      {item.name}: {item.note}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-          <Textarea id="allergies" name="allergies" aria-invalid={!!errors.allergies} value={allergies} onChange={(e) => setAllergies(e.target.value)} />
-          <FieldError message={errors.allergies} />
-        </div>
-      </section>
-
       <section className="space-y-4 rounded-[22px] border border-olive-line bg-card-cream p-4 sm:p-6">
-        <h2 className="font-display text-2xl leading-tight text-crimson-deep">Anything else</h2>
+        <h2 className="font-display text-2xl leading-tight text-crimson-deep">Join our community</h2>
         <div className="flex items-start gap-2">
           <Checkbox id="broadcast" checked={broadcastOptIn} onCheckedChange={(checked) => setBroadcastOptIn(checked === true)} />
           <Label htmlFor="broadcast">{BROADCAST_CONSENT_TEXT}</Label>
@@ -376,6 +385,20 @@ export function CheckoutForm({
         <p className="text-[0.9375rem] leading-snug text-olive-ink">{PAYMENT_POLICY_NOTE}</p>
         <div className="max-h-40 overflow-y-auto whitespace-pre-line rounded-[10px] border border-olive-line bg-cream p-3 text-[0.9375rem] text-olive-ink">
           {policyText}
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="allergies">Allergies or dietary needs</Label>
+          <p className="text-sm text-muted-foreground">{ALLERGY_DISCLAIMER}</p>
+          <Textarea
+            id="allergies"
+            name="allergies"
+            rows={2}
+            className="min-h-0"
+            aria-invalid={!!errors.allergies}
+            value={allergies}
+            onChange={(e) => setAllergies(e.target.value)}
+          />
+          <FieldError message={errors.allergies} />
         </div>
         <div className="flex items-start gap-2">
           <Checkbox

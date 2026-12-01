@@ -6,7 +6,7 @@ const ITEM = "Glazed Lemon Loaf";
 const PHOTO = path.join(__dirname, "fixtures", "bake.jpg");
 
 /** Puts the loaf back exactly as the seed had it, whatever a failed test left behind. */
-async function restoreLoaf(original: { price_cents: number; active: boolean; seasonal: boolean; image_url: string | null }) {
+async function restoreLoaf(original: { price_cents: number; active: boolean; seasonal: boolean; photo_urls: string[] }) {
   const { error } = await serviceClient().from("items").update(original).eq("name", ITEM);
   if (error) throw new Error(error.message);
 }
@@ -14,7 +14,7 @@ async function restoreLoaf(original: { price_cents: number; active: boolean; sea
 async function loadLoaf() {
   const { data, error } = await serviceClient()
     .from("items")
-    .select("id, price_cents, active, seasonal, image_url")
+    .select("id, price_cents, active, seasonal, photo_urls")
     .eq("name", ITEM)
     .single();
   if (error) throw new Error(error.message);
@@ -77,31 +77,32 @@ test("a bad price is refused next to the field", async ({ page }) => {
   expect((await loadLoaf()).price_cents).toBe(original.price_cents);
 });
 
-test("uploading a photo replaces the placeholder", async ({ page }) => {
+test("uploading a photo adds it to the end of the list", async ({ page }) => {
   const original = await loadLoaf();
   try {
     await signInAsStaff(page);
     await page.goto(`/admin/menu/${original.id}`);
     await waitForHydration(page);
     await page.locator('input[type="file"]').setInputFiles(PHOTO);
-    await expect(page.getByText("Saved")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Replace photo" })).toBeVisible();
+    // One "Remove photo N" button per photo in the list, so the count goes up by one.
+    await expect(page.getByRole("button", { name: /^Remove photo \d+$/ })).toHaveCount(original.photo_urls.length + 1);
 
     const updated = await loadLoaf();
-    expect(updated.image_url).toMatch(/\/items\/[0-9a-f-]+-\d+\.webp$/);
-    const response = await page.request.get(updated.image_url!);
-    expect(response.headers()["content-type"]).toContain("image/webp");
+    expect(updated.photo_urls).toHaveLength(original.photo_urls.length + 1);
+    const added = updated.photo_urls[updated.photo_urls.length - 1];
+    expect(added).toMatch(/\/products\/[0-9a-f-]+-\d+\.webp$/);
+
+    const large = await page.request.get(added);
+    expect(large.headers()["content-type"]).toContain("image/webp");
+    const small = await page.request.get(added.replace(/\.webp$/, "-sm.webp"));
+    expect(small.status()).toBe(200);
 
     const shop = await page.context().newPage();
     await shop.goto("/");
     // The card's photo link is hidden from screen readers (the name link duplicates it), so match by alt.
     await expect(menuCard(shop, ITEM).locator(`img[alt="${ITEM}"]`)).toBeVisible();
   } finally {
-    const uploaded = (await loadLoaf()).image_url;
+    // The uploaded files live in R2, not in the Supabase bucket, so only the list is restored here.
     await restoreLoaf(original);
-    const marker = "/storage/v1/object/public/items/";
-    if (uploaded?.includes(marker)) {
-      await serviceClient().storage.from("items").remove([uploaded.slice(uploaded.indexOf(marker) + marker.length)]);
-    }
   }
 });

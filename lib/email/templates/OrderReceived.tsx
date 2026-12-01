@@ -1,4 +1,4 @@
-import { EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
 import type { OrderReceivedData } from "@/lib/email/types";
 import { formatMoney } from "@/lib/money";
 
@@ -17,6 +17,21 @@ export default function OrderReceived({
     <EmailLayout>
       <p>Hi {customerName},</p>
       <p>Thank you for your order {orderNumber}.</p>
+
+      <p
+        style={{
+          margin: "0 0 20px",
+          padding: "14px 16px",
+          border: "2px solid #820914",
+          borderRadius: 12,
+          backgroundColor: "#FFF0DE",
+          color: "#820914",
+          fontWeight: "bold",
+          textAlign: "center",
+        }}
+      >
+        Important: ORDER IS NOT CONFIRMED UNTIL PAYMENT IS MADE
+      </p>
 
       <ul style={{ paddingLeft: 20 }}>
         {items.map((item, index) => (
@@ -51,13 +66,7 @@ export default function OrderReceived({
       </ul>
       <p>Please use your order number {orderNumber} as the payment reference.</p>
 
-      <p>
-        <strong>Your order is not confirmed until we receive and check your payment.</strong>
-      </p>
-
-      <p>
-        <a href={`${siteUrl()}/order/${token}`}>View your order</a>
-      </p>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );
 }

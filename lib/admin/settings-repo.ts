@@ -57,6 +57,26 @@ export function settingsRepo(): SettingsRepo {
   };
 }
 
+/** The hero photo list (settings row id = 1), in display order. */
+export async function getHeroPhotos(): Promise<string[]> {
+  const { data, error } = await createAdminSupabase()
+    .from("settings")
+    .select("hero_photo_urls")
+    .eq("id", 1)
+    .single();
+  if (error) throw new Error(error.message);
+  return data.hero_photo_urls;
+}
+
+/** Replaces the hero photo list on the settings row (id = 1). */
+export async function setHeroPhotos(urls: string[]): Promise<void> {
+  const { error } = await createAdminSupabase()
+    .from("settings")
+    .update({ hero_photo_urls: urls, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) throw new Error(error.message);
+}
+
 /** Everything the Settings page shows: the settings row and blocked dates. */
 export async function loadSettingsAdmin(): Promise<{
   settings: Settings;

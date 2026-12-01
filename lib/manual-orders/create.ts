@@ -3,14 +3,15 @@ import { z } from "zod";
 import { isIsoDate, trinidadToday } from "@/lib/dates";
 import { sendTemplate, type EmailDeps } from "@/lib/email/send";
 import type { BankDetails } from "@/lib/types";
-import { MAX_LINES, isValidQuantity, manualLineTotalCents, manualSubtotalCents } from "@/lib/manual-orders/math";
+import { MAX_LINES, isValidQuantity, manualSubtotalCents } from "@/lib/manual-orders/math";
 
 const CREATE_ERROR = "Couldn't create the order — check the details and try again";
 
 export const manualLineSchema = z.object({
   description: z.string().trim().min(1, "Describe the item").max(200, "Keep the description under 200 characters"),
   quantity: z.number().int().refine(isValidQuantity, "Quantity must be a whole number from 1 to 10,000"),
-  unitCents: z.number().int().min(0, "Amount can't be negative"),
+  /** The amount for the whole line, not per unit. */
+  amountCents: z.number().int().min(0, "Amount can't be negative"),
 });
 
 export const manualOrderSchema = z
@@ -59,7 +60,7 @@ export type ManualOrderRepo = {
   getPolicyVersion(): Promise<number>;
   insertManualOrder(
     order: NewManualOrder,
-    lines: { description: string; quantity: number; unitCents: number }[],
+    lines: { description: string; quantity: number; amountCents: number }[],
   ): Promise<{ id: string; orderNumber: string; token: string }>;
   addEvent(orderId: string, kind: string, detail: Record<string, unknown>, staffId: string): Promise<void>;
   getBank(): Promise<BankDetails>;
@@ -82,7 +83,8 @@ function defaultToken(): string {
 
 /**
  * Creates a manual order: a normal order with free-text lines, no daily cap, and no customer policy
- * acceptance. Prices are whatever the owner typed, stored as unit price times quantity. The customer
+ * acceptance. Each line is priced as a whole: the owner types one amount per line, and the quantity is
+ * kept for records only. The customer
  * gets the usual order email (private link and bank details) when `emailCustomer` is true.
  */
 export async function createManualOrder(
@@ -98,7 +100,7 @@ export async function createManualOrder(
   const today = trinidadToday(deps.now());
   if (order.fulfilDate < today) return { error: "Pick today or a later date" };
 
-  const subtotalCents = manualSubtotalCents(order.lines.map((line) => ({ unitCents: line.unitCents, quantity: line.quantity })));
+  const subtotalCents = manualSubtotalCents(order.lines);
   const policyVersion = await deps.repo.getPolicyVersion();
   const token = (deps.newToken ?? defaultToken)();
 
@@ -119,7 +121,7 @@ export async function createManualOrder(
       totalCents: subtotalCents,
       policyVersion,
     },
-    order.lines.map((line) => ({ description: line.description, quantity: line.quantity, unitCents: line.unitCents })),
+    order.lines.map((line) => ({ description: line.description, quantity: line.quantity, amountCents: line.amountCents })),
   );
 
   await deps.repo.addEvent(created.id, "manual_order_created", { lines: order.lines.length }, deps.staff.userId);
@@ -138,7 +140,7 @@ export async function createManualOrder(
           name: line.description,
           flavour: null,
           quantity: line.quantity,
-          lineTotalCents: manualLineTotalCents(line.unitCents, line.quantity),
+          lineTotalCents: line.amountCents,
         })),
         subtotalCents,
         totalCents: subtotalCents,

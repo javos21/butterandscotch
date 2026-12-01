@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parsePriceCents } from "@/lib/admin/price";
+import { removePhotoFiles } from "@/lib/admin/photo-list";
 
 /** What the product form sends. Price is the  text staff typed; flavours are one per line. */
 export type ProductInput = {
@@ -37,20 +38,17 @@ export type ProductField =
   | "unitLabel"
   | "allergenNote"
   | "flavours"
-  | "maxQty"
-  | "photo";
+  | "maxQty";
 
 export type ProductResult = { ok: true; id: string } | { error: string; field?: ProductField };
 
 export type ProductFlags = { active?: boolean; seasonal?: boolean };
 
-export type PhotoFile = { name: string; type: string; size: number; bytes: ArrayBuffer };
-
 /** Persistence for menu items. Production wiring: lib/admin/products-repo.ts (service role). */
 export type ProductRepo = {
   sectionExists(sectionId: string): Promise<boolean>;
   nextSort(sectionId: string): Promise<number>;
-  insert(values: ProductValues & { sort: number; image_url: string }): Promise<string>;
+  insert(values: ProductValues & { sort: number; photo_urls: string[] }): Promise<string>;
   /** False when no item has this id. */
   update(id: string, values: ProductValues): Promise<boolean>;
   /** False when no item has this id. */
@@ -58,29 +56,11 @@ export type ProductRepo = {
   /** False when no item has this id. */
   setFlags(id: string, flags: ProductFlags): Promise<boolean>;
   /** Null when no item has this id. */
-  getImage(id: string): Promise<{ imageUrl: string | null } | null>;
-  setImage(id: string, imageUrl: string): Promise<void>;
-};
-
-export type PhotoDeps = {
-  repo: ProductRepo;
-  storage: { put(key: string, body: Buffer, contentType: string): Promise<string>; remove(url: string): Promise<void> };
-  resize: (input: Buffer) => Promise<Buffer>;
-  now: () => Date;
+  getPhotos(id: string): Promise<string[] | null>;
+  setPhotos(id: string, urls: string[]): Promise<void>;
 };
 
 export const NOT_FOUND = "This item no longer exists — refresh the page.";
-export const PHOTO_TYPE_ERROR = "Please upload a JPG, PNG or WEBP photo.";
-export const PHOTO_SIZE_ERROR = "That photo is too large — please use one under 5 MB.";
-export const PHOTO_READ_ERROR = "That file couldn't be read as a photo. Try another one.";
-export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
-const PHOTO_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-
-/** The placeholder shown for a new item until a photo is uploaded (DESIGN.md: never a fake photo). */
-export function placeholderImage(name: string): string {
-  return `https://placehold.co/800x800/F5EFE6/8B1E1E.png?text=${encodeURIComponent(name).replace(/%20/g, "+")}`;
-}
-
 const MESSAGES: Record<ProductField, string> = {
   sectionId: "Choose a menu section.",
   name: "Enter a name (2–80 characters).",
@@ -90,7 +70,6 @@ const MESSAGES: Record<ProductField, string> = {
   allergenNote: "Keep the allergen note under 80 characters.",
   flavours: "Up to 8 flavours, one per line, each under 40 characters.",
   maxQty: "Most per order must be a whole number from 1 to 100.",
-  photo: PHOTO_TYPE_ERROR,
 };
 
 const flavourList = (text: string) =>
@@ -137,7 +116,7 @@ export function parseProduct(input: ProductInput): { values: ProductValues } | {
   };
 }
 
-/** Adds a new item (placeholder photo, last in its section) or saves an existing one. */
+/** Adds a new item (no photos yet, last in its section) or saves an existing one. */
 export async function saveProduct(input: ProductInput, deps: { repo: ProductRepo }): Promise<ProductResult> {
   const parsed = parseProduct(input);
   if ("error" in parsed) return parsed;
@@ -147,7 +126,7 @@ export async function saveProduct(input: ProductInput, deps: { repo: ProductRepo
 
   if (!input.id) {
     const sort = await deps.repo.nextSort(values.section_id);
-    const id = await deps.repo.insert({ ...values, sort, image_url: placeholderImage(values.name) });
+    const id = await deps.repo.insert({ ...values, sort, photo_urls: [] });
     return { ok: true, id };
   }
 
@@ -169,59 +148,17 @@ export async function setProductFlags(
 }
 
 /**
- * Checks an uploaded photo, resizes it to WebP, stores it, points the item at it, then removes the
- * photo it replaced. The old photo is only removed after the item points at the new one.
- */
-export async function uploadProductPhoto(
-  input: { id: string; file: PhotoFile },
-  deps: PhotoDeps,
-): Promise<ProductResult> {
-  const { file } = input;
-  if (!PHOTO_TYPES.has(file.type)) return { error: PHOTO_TYPE_ERROR, field: "photo" };
-  if (file.size === 0 || file.size > PHOTO_MAX_BYTES) return { error: PHOTO_SIZE_ERROR, field: "photo" };
-
-  const current = await deps.repo.getImage(input.id);
-  if (!current) return { error: NOT_FOUND };
-
-  let webp: Buffer;
-  try {
-    webp = await deps.resize(Buffer.from(file.bytes));
-  } catch {
-    return { error: PHOTO_READ_ERROR, field: "photo" };
-  }
-
-  const key = `items/${input.id}-${deps.now().getTime()}.webp`;
-  const url = await deps.storage.put(key, webp, "image/webp");
-  await deps.repo.setImage(input.id, url);
-
-  if (current.imageUrl && current.imageUrl !== url) {
-    try {
-      await deps.storage.remove(current.imageUrl);
-    } catch (error) {
-      console.error("[products] failed to remove the replaced photo", error);
-    }
-  }
-  return { ok: true, id: input.id };
-}
-
-/**
- * Deletes a menu item and its photo. Past orders keep their own copy of the item's name and price, so
+ * Deletes a menu item and its photos. Past orders keep their own copy of the item's name and price, so
  * their records do not change. The photo is removed only after the item is gone.
  */
 export async function deleteProduct(
   input: { id: string },
   deps: { repo: ProductRepo; storage: { remove(url: string): Promise<void> } },
 ): Promise<ProductResult> {
-  const current = await deps.repo.getImage(input.id);
-  if (!current) return { error: NOT_FOUND };
+  const photos = await deps.repo.getPhotos(input.id);
+  if (!photos) return { error: NOT_FOUND };
   const removed = await deps.repo.delete(input.id);
   if (!removed) return { error: NOT_FOUND };
-  if (current.imageUrl) {
-    try {
-      await deps.storage.remove(current.imageUrl);
-    } catch (error) {
-      console.error("[products] failed to remove the deleted item's photo", error);
-    }
-  }
+  for (const url of photos) await removePhotoFiles(deps.storage, url);
   return { ok: true, id: input.id };
 }

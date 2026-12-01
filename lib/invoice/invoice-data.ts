@@ -14,7 +14,8 @@ export type InvoiceData = {
   fulfilDate: string;
   fulfilment: "pickup" | "delivery";
   location: string | null;
-  lines: { description: string; quantity: number; unitCents: number; lineTotalCents: number }[];
+  /** `unitCents` is null for a line priced as a whole, which has no unit price to show. */
+  lines: { description: string; quantity: number; unitCents: number | null; lineTotalCents: number }[];
   totalCents: number;
   parts: { receivedOn: string; amountCents: number }[];
   paidCents: number;
@@ -37,7 +38,8 @@ export type InvoiceOrder = {
   deliveryAddress: string | null;
   totalCents: number;
   paidInFull: boolean;
-  lines: { description: string; quantity: number; unitCents: number }[];
+  /** `lineTotalCents` is set for lines priced as a whole; otherwise the total is unit price times quantity. */
+  lines: { description: string; quantity: number; unitCents: number; lineTotalCents?: number | null }[];
 };
 
 /** Pure: shapes a manual order and its part payments into invoice data. Never reads the database. */
@@ -59,8 +61,8 @@ export function buildInvoiceData(
     lines: order.lines.map((line) => ({
       description: line.description,
       quantity: line.quantity,
-      unitCents: line.unitCents,
-      lineTotalCents: line.unitCents * line.quantity,
+      unitCents: line.lineTotalCents != null ? null : line.unitCents,
+      lineTotalCents: line.lineTotalCents ?? line.unitCents * line.quantity,
     })),
     totalCents: order.totalCents,
     parts: [...parts].sort((a, b) => a.receivedOn.localeCompare(b.receivedOn)),

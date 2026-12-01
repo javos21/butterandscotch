@@ -79,7 +79,7 @@ export function InvoiceDocument({ data, logo }: { data: InvoiceData; logo: Buffe
             <View key={`${line.description}-${index}`} style={styles.row} wrap={false}>
               <Text style={styles.colItem}>{line.description}</Text>
               <Text style={styles.colQty}>{line.quantity}</Text>
-              <Text style={styles.colUnit}>{formatMoney(line.unitCents)}</Text>
+              <Text style={styles.colUnit}>{line.unitCents === null ? "—" : formatMoney(line.unitCents)}</Text>
               <Text style={styles.colTotal}>{formatMoney(line.lineTotalCents)}</Text>
             </View>
           ))}

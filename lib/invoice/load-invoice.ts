@@ -14,7 +14,7 @@ export async function loadInvoiceData(lookup: { orderId: string } | { token: str
   const base = createAdminSupabase()
     .from("orders")
     .select(
-      "id, order_number, customer_name, email, phone, created_at, fulfil_date, fulfilment, pickup_location, delivery_address, total_cents, status, order_items(item_name, quantity, unit_price_cents)",
+      "id, order_number, customer_name, email, phone, created_at, fulfil_date, fulfilment, pickup_location, delivery_address, total_cents, status, order_items(item_name, quantity, unit_price_cents, line_total_cents)",
     )
     .eq("source", "manual");
   const { data, error } = await ("orderId" in lookup
@@ -44,6 +44,7 @@ export async function loadInvoiceData(lookup: { orderId: string } | { token: str
         description: item.item_name,
         quantity: item.quantity,
         unitCents: item.unit_price_cents,
+        lineTotalCents: item.line_total_cents,
       })),
     },
     parts.map((part) => ({ receivedOn: part.receivedOn, amountCents: part.amountCents })),

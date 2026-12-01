@@ -2,15 +2,10 @@ import { describe, expect, test } from "vitest";
 import { parsePriceCents } from "@/lib/admin/price";
 import {
   NOT_FOUND,
-  PHOTO_READ_ERROR,
-  PHOTO_SIZE_ERROR,
-  PHOTO_TYPE_ERROR,
   parseProduct,
-  placeholderImage,
   saveProduct,
   deleteProduct,
   setProductFlags,
-  uploadProductPhoto,
   type ProductInput,
   type ProductRepo,
   type ProductValues,
@@ -32,10 +27,10 @@ const base: ProductInput = {
   seasonal: true,
 };
 
-type Row = ProductValues & { id: string; sort: number; image_url: string };
+type Row = ProductValues & { id: string; sort: number; photo_urls: string[] };
 
 function makeRepo(rows: Row[] = []) {
-  const state = { rows, inserted: [] as Row[] };
+  const state = { rows, inserted: [] as Array<Omit<Row, "id">> };
   const repo: ProductRepo = {
     async sectionExists(id) {
       return id === SECTION;
@@ -67,13 +62,13 @@ function makeRepo(rows: Row[] = []) {
       Object.assign(row, flags);
       return true;
     },
-    async getImage(id) {
+    async getPhotos(id) {
       const row = state.rows.find((r) => r.id === id);
-      return row ? { imageUrl: row.image_url } : null;
+      return row ? row.photo_urls : null;
     },
-    async setImage(id, url) {
+    async setPhotos(id, urls) {
       const row = state.rows.find((r) => r.id === id);
-      if (row) row.image_url = url;
+      if (row) row.photo_urls = urls;
     },
   };
   return { repo, state };
@@ -93,7 +88,7 @@ function existing(overrides: Partial<Row> = {}): Row {
     active: true,
     seasonal: false,
     sort: 1,
-    image_url: "https://photos.example.test/items/old.webp",
+    photo_urls: ["https://photos.example.test/items/old.webp"],
     ...overrides,
   };
 }
@@ -151,16 +146,20 @@ describe("parseProduct", () => {
 });
 
 describe("saveProduct", () => {
-  test("a new item goes last in its section with a placeholder photo", async () => {
+  test("a new item goes last in its section with no photos", async () => {
     const { repo, state } = makeRepo();
     await expect(saveProduct(base, { repo })).resolves.toEqual({ ok: true, id: ITEM });
-    expect(state.inserted[0]).toMatchObject({ sort: 7, name: "Rum Cake", image_url: placeholderImage("Rum Cake") });
+    expect(state.inserted[0]).toMatchObject({ sort: 7, name: "Rum Cake", photo_urls: [] });
+    expect(state.inserted[0]).not.toHaveProperty("image_url");
   });
 
-  test("editing keeps the photo and updates the fields", async () => {
+  test("editing keeps the photos and updates the fields", async () => {
     const { repo, state } = makeRepo([existing()]);
     await expect(saveProduct({ ...base, id: ITEM, price: "400" }, { repo })).resolves.toEqual({ ok: true, id: ITEM });
-    expect(state.rows[0]).toMatchObject({ price_cents: 40000, image_url: "https://photos.example.test/items/old.webp" });
+    expect(state.rows[0]).toMatchObject({
+      price_cents: 40000,
+      photo_urls: ["https://photos.example.test/items/old.webp"],
+    });
   });
 
   test("an unknown section is refused", async () => {
@@ -189,98 +188,20 @@ describe("setProductFlags", () => {
   });
 });
 
-describe("uploadProductPhoto", () => {
-  const photo = (overrides: Partial<{ type: string; size: number }> = {}) => ({
-    name: "cake.jpg",
-    type: "image/jpeg",
-    size: 1000,
-    bytes: new Uint8Array([1, 2, 3]).buffer,
-    ...overrides,
-  });
-
-  function storage() {
-    const calls = { put: [] as string[], removed: [] as string[] };
-    return {
-      calls,
-      put: async (key: string) => {
-        calls.put.push(key);
-        return `https://photos.example.test/${key}`;
-      },
-      remove: async (url: string) => {
-        calls.removed.push(url);
-      },
-    };
-  }
-  const now = () => new Date("2026-11-24T12:00:00Z");
-
-  test("resizes, stores as webp, points the item at it, then removes the old photo", async () => {
-    const { repo, state } = makeRepo([existing()]);
-    const store = storage();
-    const result = await uploadProductPhoto(
-      { id: ITEM, file: photo() },
-      { repo, storage: store, resize: async () => Buffer.from("webp"), now },
-    );
-    expect(result).toEqual({ ok: true, id: ITEM });
-    const key = `items/${ITEM}-${now().getTime()}.webp`;
-    expect(store.calls.put).toEqual([key]);
-    expect(state.rows[0].image_url).toBe(`https://photos.example.test/${key}`);
-    expect(store.calls.removed).toEqual(["https://photos.example.test/items/old.webp"]);
-  });
-
-  test("refuses other file types and oversize files before reading them", async () => {
-    const { repo } = makeRepo([existing()]);
-    const deps = { repo, storage: storage(), resize: async () => Buffer.from(""), now };
-    await expect(uploadProductPhoto({ id: ITEM, file: photo({ type: "image/heic" }) }, deps)).resolves.toEqual({
-      error: PHOTO_TYPE_ERROR,
-      field: "photo",
-    });
-    await expect(uploadProductPhoto({ id: ITEM, file: photo({ size: 6 * 1024 * 1024 }) }, deps)).resolves.toEqual({
-      error: PHOTO_SIZE_ERROR,
-      field: "photo",
-    });
-  });
-
-  test("an unreadable image stores nothing", async () => {
-    const { repo, state } = makeRepo([existing()]);
-    const store = storage();
-    const result = await uploadProductPhoto(
-      { id: ITEM, file: photo() },
-      {
-        repo,
-        storage: store,
-        resize: async () => {
-          throw new Error("bad input");
-        },
-        now,
-      },
-    );
-    expect(result).toEqual({ error: PHOTO_READ_ERROR, field: "photo" });
-    expect(store.calls.put).toEqual([]);
-    expect(state.rows[0].image_url).toBe("https://photos.example.test/items/old.webp");
-  });
-
-  test("a failed clean-up of the old photo does not fail the upload", async () => {
-    const { repo } = makeRepo([existing()]);
-    const store = storage();
-    store.remove = async () => {
-      throw new Error("network");
-    };
-    const result = await uploadProductPhoto(
-      { id: ITEM, file: photo() },
-      { repo, storage: store, resize: async () => Buffer.from("webp"), now },
-    );
-    expect(result).toEqual({ ok: true, id: ITEM });
-  });
-});
-
 describe("deleteProduct", () => {
-  test("removes the item and its photo", async () => {
-    const { repo, state } = makeRepo([existing()]);
+  test("deleting an item removes all its photos, large and small", async () => {
+    const { repo, state } = makeRepo([
+      existing({ photo_urls: ["https://photos.example.test/products/a-1.webp", "https://photos.example.test/items/old.webp"] }),
+    ]);
     const removed: string[] = [];
     const result = await deleteProduct({ id: ITEM }, { repo, storage: { remove: async (url) => void removed.push(url) } });
     expect(result).toEqual({ ok: true, id: ITEM });
     expect(state.rows).toHaveLength(0);
-    expect(removed).toEqual(["https://photos.example.test/items/old.webp"]);
+    expect(removed).toEqual([
+      "https://photos.example.test/products/a-1.webp",
+      "https://photos.example.test/products/a-1-sm.webp",
+      "https://photos.example.test/items/old.webp",
+    ]);
   });
 
   test("an unknown item says so and removes nothing", async () => {

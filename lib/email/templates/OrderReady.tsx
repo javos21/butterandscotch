@@ -1,4 +1,4 @@
-import { EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
 import type { OrderReadyData } from "@/lib/email/types";
 
 export default function OrderReady({
@@ -20,9 +20,7 @@ export default function OrderReady({
       ) : (
         <p>Order {orderNumber} is on its way.</p>
       )}
-      <p>
-        <a href={`${siteUrl()}/order/${token}`}>View your order</a>
-      </p>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );
 }

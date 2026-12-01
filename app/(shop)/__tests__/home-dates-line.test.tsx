@@ -12,6 +12,7 @@ vi.mock("@/lib/data/settings", () => ({
     order_close_date: "2026-12-16",
     last_fulfilment_date: "2026-12-23",
     whatsapp_number: "+1-868-123-4567",
+    hero_photo_urls: [],
   }),
 }));
 
@@ -53,13 +54,20 @@ describe("home page dates line", () => {
     expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*WhatsApp us<\/a>/);
   });
 
-  it("links the hero button to the menu, which follows the dates line", async () => {
+  it("no hero photos: no hero and no menu button", async () => {
     const html = await renderHome();
 
-    expect(html).toMatch(/<a [^>]*href="#menu"[^>]*>View our menu/);
+    expect(html).not.toContain("Bakery photos");
+    expect(html).not.toContain("View our menu");
+  });
+
+  it("puts the dates line directly after the title when there is no hero", async () => {
+    const html = await renderHome();
+
+    const title = html.indexOf("<h1");
     const dates = html.indexOf('aria-label="Key dates"');
-    const menu = html.indexOf('id="menu"');
-    expect(dates).toBeGreaterThan(-1);
-    expect(dates).toBeLessThan(menu);
+    expect(title).toBeGreaterThan(-1);
+    expect(dates).toBeGreaterThan(title);
+    expect(html.slice(title, dates)).not.toContain("<img");
   });
 });

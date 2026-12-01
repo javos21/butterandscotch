@@ -45,7 +45,7 @@ const BANK = {
 };
 
 function createRepo() {
-  const inserted: { order: NewManualOrder; lines: { description: string; quantity: number; unitCents: number }[] }[] = [];
+  const inserted: { order: NewManualOrder; lines: { description: string; quantity: number; amountCents: number }[] }[] = [];
   const events: { kind: string; detail: Record<string, unknown> }[] = [];
   const repo: ManualOrderRepo = {
     async getPolicyVersion() {
@@ -76,8 +76,8 @@ const baseInput = {
   allergies: "None",
   notes: "",
   lines: [
-    { description: "Wedding cake, three tiers", quantity: 1, unitCents: 150000 },
-    { description: "Cupcakes", quantity: 150, unitCents: 1000 },
+    { description: "Wedding cake, three tiers", quantity: 1, amountCents: 150000 },
+    { description: "Cupcakes", quantity: 150, amountCents: 150000 },
   ],
   emailCustomer: true,
 };
@@ -136,7 +136,7 @@ describe("createManualOrder", () => {
     const deps = { repo, email: recordingEmail().email, staff: { userId: "s" }, now: () => NOW, newToken: () => "t" };
     expect(await createManualOrder({ ...baseInput, lines: [] }, deps)).toMatchObject({ error: expect.any(String) });
     expect(
-      await createManualOrder({ ...baseInput, lines: [{ description: "x", quantity: 0, unitCents: 100 }] }, deps),
+      await createManualOrder({ ...baseInput, lines: [{ description: "x", quantity: 0, amountCents: 100 }] }, deps),
     ).toMatchObject({ error: expect.any(String) });
     expect(await createManualOrder({ ...baseInput, pickupLocation: null }, deps)).toMatchObject({
       error: "Choose a pickup location",

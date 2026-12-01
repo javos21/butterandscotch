@@ -89,3 +89,9 @@ export function photoStorage(env: NodeJS.ProcessEnv = process.env): PhotoStorage
   const config = r2Config(env);
   return config ? r2Storage(config) : supabaseStorage();
 }
+
+/** Storage for new uploads. Null in production without R2, so the app refuses uploads instead of filling the database. */
+export function uploadStorage(env: NodeJS.ProcessEnv = process.env): PhotoStorage | null {
+  if (env.NODE_ENV === "production" && !r2Config(env)) return null;
+  return photoStorage(env);
+}

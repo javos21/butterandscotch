@@ -52,7 +52,7 @@ describe.skipIf(!url || !serviceKey)("manual orders against local Supabase", () 
         deliveryAddress: null,
         allergies: "None",
         notes: "",
-        lines: [{ description: "Test cake", quantity: 3, unitCents: 1000 }],
+        lines: [{ description: "Test cake", quantity: 12, amountCents: 50000 }],
         emailCustomer: false,
       },
       { repo: manualOrderRepo(), email, staff: { userId: staffId }, now: () => NOW },
@@ -63,10 +63,10 @@ describe.skipIf(!url || !serviceKey)("manual orders against local Supabase", () 
 
     const db = createAdminSupabase();
     const { data: row } = await db.from("orders").select("source, status, total_cents, policy_accepted_at").eq("id", created.id).single();
-    expect(row).toMatchObject({ source: "manual", status: "awaiting_payment", total_cents: 3000, policy_accepted_at: null });
+    expect(row).toMatchObject({ source: "manual", status: "awaiting_payment", total_cents: 50000, policy_accepted_at: null });
 
-    const { data: lines } = await db.from("order_items").select("item_name, unit_label, quantity, unit_price_cents").eq("order_id", created.id);
-    expect(lines).toEqual([{ item_name: "Test cake", unit_label: "each", quantity: 3, unit_price_cents: 1000 }]);
+    const { data: lines } = await db.from("order_items").select("item_name, unit_label, quantity, unit_price_cents, line_total_cents").eq("order_id", created.id);
+    expect(lines).toEqual([{ item_name: "Test cake", unit_label: "each", quantity: 12, unit_price_cents: 0, line_total_cents: 50000 }]);
 
     const part = await addPartPayment(
       { orderId: created.id, amountCents: 1500, receivedOn: "2026-11-28", note: "deposit" },

@@ -24,3 +24,16 @@ export function sumCents(values: number[]): number {
 export function lineTotal(unitPriceCents: number, quantity: number): number {
   return unitPriceCents * quantity;
 }
+
+/**
+ * A stored order line's total. Manual-order lines are priced per line ("12 cupcakes, $500") and carry
+ * `line_total_cents`; every other line is unit price times quantity.
+ */
+export function orderLineTotal(item: { unit_price_cents: number; quantity: number; line_total_cents?: number | null }): number {
+  return item.line_total_cents ?? lineTotal(item.unit_price_cents, item.quantity);
+}
+
+/** True when a stored line is priced per line, so it has no meaningful unit price to show. */
+export function isPricedPerLine(item: { line_total_cents?: number | null }): boolean {
+  return item.line_total_cents != null;
+}
