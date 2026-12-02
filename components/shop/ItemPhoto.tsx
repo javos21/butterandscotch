@@ -17,6 +17,7 @@ export function ItemPhoto({
   priority,
   className,
   variant = "large",
+  fit = "cover",
 }: {
   src: string | null;
   name: string;
@@ -24,6 +25,8 @@ export function ItemPhoto({
   priority?: boolean;
   className?: string;
   variant?: "small" | "large";
+  /** "cover" fills the frame and crops; "contain" shows the whole photo, with bands if the shapes differ. */
+  fit?: "cover" | "contain";
 }) {
   const sized = !!src && isSizedPhoto(src);
   const file = src && sized && variant === "small" ? smallPhotoUrl(src) : src;
@@ -41,7 +44,7 @@ export function ItemPhoto({
           sizes={sizes}
           loading={priority ? "eager" : undefined}
           unoptimized={sized}
-          className="object-cover"
+          className={fit === "contain" ? "object-contain" : "object-cover"}
         />
       )}
     </div>

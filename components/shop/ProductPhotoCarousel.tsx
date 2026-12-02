@@ -37,7 +37,7 @@ export function ProductPhotoCarousel({ urls, name }: { urls: string[]; name: str
   }, [api]);
 
   if (count === 1) {
-    return <ItemPhoto src={urls[0]} name={name} variant="large" sizes={SIZES} priority className={FRAME} />;
+    return <ItemPhoto src={urls[0]} name={name} variant="large" sizes={SIZES} priority className={FRAME} fit="contain" />;
   }
 
   return (
@@ -46,7 +46,7 @@ export function ProductPhotoCarousel({ urls, name }: { urls: string[]; name: str
         <CarouselContent className="ml-0">
           {urls.map((url, i) => (
             <CarouselItem key={url} className="pl-0">
-              <ItemPhoto src={url} name={name} variant="large" sizes={SIZES} priority={i === 0} className={FRAME} />
+              <ItemPhoto src={url} name={name} variant="large" sizes={SIZES} priority={i === 0} className={FRAME} fit="contain" />
             </CarouselItem>
           ))}
         </CarouselContent>
