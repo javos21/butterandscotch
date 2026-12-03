@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronsUpDown, LogOut } from "lucide-react";
+import { ChevronsUpDown, LogOut, UserRound } from "lucide-react";
 import { signOut } from "@/app/admin/login/actions";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -122,6 +122,13 @@ export function AdminSidebar({
                 <DropdownMenuLabel className="font-normal text-muted-foreground">
                   Signed in as {staffName}
                 </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/admin/profile">
+                    <UserRound />
+                    Profile
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <form action={signOut}>
                   <DropdownMenuItem asChild>
