@@ -7,4 +7,4 @@ export const BROADCAST_CONSENT_TEXT = "Opt in to our WhatsApp broadcast for offe
 
 /** The line shown under the footer's "Join the community" box. Stored on the customer when it is submitted. */
 export const COMMUNITY_CONSENT_TEXT =
-  "be the first to know about special offers, flash sales, new items & more";
+  "Be the first to know about special offers, flash sales, new items & more.";

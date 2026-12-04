@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Mail } from "lucide-react";
-import { FacebookIcon, InstagramIcon, TikTokIcon } from "@/components/shop/SocialIcons";
+import { CommunitySignup } from "@/components/shop/CommunitySignup";
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from "@/components/shop/SocialIcons";
 
 const SOCIAL_LINKS = [
   { label: "Instagram", href: "http://instagram.com/butterandscotchtt", Icon: InstagramIcon },
@@ -16,18 +17,24 @@ const FOCUS =
 const SOCIAL_LINK = `inline-flex size-11 items-center justify-center text-olive transition-colors hover:text-crimson-deep ${FOCUS}`;
 
 /**
- * Storefront footer, a centred sign-off with no panel and no dividers: the logo, the social icons,
- * one quiet email line (so checkout and order pages keep a way to get in touch), and the Chaconia
- * Labs credit. WhatsApp lives in the header menu and the home page's gifting box. Find my order lives
- * in the header and under the home page's steps.
+ * Storefront footer, a centred sign-off with no panel and no dividers: the "Join the community"
+ * email box, the logo, the social and WhatsApp icons, one quiet email line (so checkout and order
+ * pages keep a way to get in touch), and the Chaconia Labs credit. The WhatsApp icon is left out
+ * when no number is set, rather than shown broken.
  */
-export function SiteFooter() {
+export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
+  const links = whatsappHref
+    ? [...SOCIAL_LINKS, { label: "WhatsApp", href: whatsappHref, Icon: WhatsAppIcon }]
+    : SOCIAL_LINKS;
+
   return (
     <footer className="mx-auto mt-20 max-w-3xl px-4 pb-10 text-center">
-      <Image src="/brand/logo-red-wide.png" alt="Butter and Scotch" width={471} height={238} className="mx-auto h-12 w-auto" />
+      <CommunitySignup />
+
+      <Image src="/brand/logo-red-wide.png" alt="Butter and Scotch" width={471} height={238} className="mx-auto mt-14 h-12 w-auto" />
 
       <ul className="mt-5 flex items-center justify-center gap-2">
-        {SOCIAL_LINKS.map(({ label, href, Icon }) => (
+        {links.map(({ label, href, Icon }) => (
           <li key={label}>
             <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className={SOCIAL_LINK}>
               <Icon className="size-5" />
