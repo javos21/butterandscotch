@@ -2,7 +2,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { OrderViewPayment } from "@/lib/orders/get-order";
 import type { OrderStatus } from "@/lib/order-status";
 
-const UNPAID_BANNER = "Your order is not confirmed until we have received and approved your payment.";
+const UNPAID_BANNER =
+  "Thank you for your order! Just remember, your order is not confirmed until we receive and verify your payment.";
 const CHECKING_BANNER = "We're checking your payment. We'll email you once it's confirmed.";
 const CONFIRMED_BANNER = "Your order is confirmed 🎉";
 
