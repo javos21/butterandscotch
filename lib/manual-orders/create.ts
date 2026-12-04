@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { isIsoDate, trinidadToday } from "@/lib/dates";
 import { sendTemplate, type EmailDeps } from "@/lib/email/send";
-import type { BankDetails } from "@/lib/types";
 import { MAX_LINES, isValidQuantity, manualSubtotalCents } from "@/lib/manual-orders/math";
 
 const CREATE_ERROR = "Couldn't create the order — check the details and try again";
@@ -63,7 +62,6 @@ export type ManualOrderRepo = {
     lines: { description: string; quantity: number; amountCents: number }[],
   ): Promise<{ id: string; orderNumber: string; token: string }>;
   addEvent(orderId: string, kind: string, detail: Record<string, unknown>, staffId: string): Promise<void>;
-  getBank(): Promise<BankDetails>;
 };
 
 export type CreateManualOrderDeps = {
@@ -85,7 +83,7 @@ function defaultToken(): string {
  * Creates a manual order: a normal order with free-text lines, no daily cap, and no customer policy
  * acceptance. Each line is priced as a whole: the owner types one amount per line, and the quantity is
  * kept for records only. The customer
- * gets the usual order email (private link and bank details) when `emailCustomer` is true.
+ * gets the usual order email (with the private link to pay) when `emailCustomer` is true.
  */
 export async function createManualOrder(
   input: unknown,
@@ -145,7 +143,6 @@ export async function createManualOrder(
         subtotalCents,
         totalCents: subtotalCents,
         fulfilment: order.fulfilment,
-        bank: await deps.repo.getBank(),
         manual: true,
       },
     });

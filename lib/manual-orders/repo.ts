@@ -3,7 +3,7 @@ import type { ManualOrderRecord, ManualPaymentRepo, PartPayment } from "@/lib/ma
 import type { ManualOrderRepo, NewManualOrder } from "@/lib/manual-orders/create";
 import type { OrderStatus } from "@/lib/order-status";
 import { createAdminSupabase } from "@/lib/supabase/admin";
-import { getBankDetails, getPublicSettings } from "@/lib/data/settings";
+import { getPublicSettings } from "@/lib/data/settings";
 import type { Json } from "@/lib/database.types";
 
 function snakeOrder(order: NewManualOrder): Record<string, string | number | boolean | null> {
@@ -58,8 +58,6 @@ export function manualOrderRepo(): ManualOrderRepo {
       });
       if (error) throw new Error(error.message);
     },
-
-    getBank: getBankDetails,
   };
 }
 

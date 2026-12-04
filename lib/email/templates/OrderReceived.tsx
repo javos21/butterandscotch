@@ -1,6 +1,5 @@
-import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, formatEmailMoney, siteUrl } from "@/lib/email/layout";
 import type { OrderReceivedData } from "@/lib/email/types";
-import { formatMoney } from "@/lib/money";
 
 export default function OrderReceived({
   orderNumber,
@@ -10,7 +9,6 @@ export default function OrderReceived({
   subtotalCents,
   totalCents,
   fulfilment,
-  bank,
   manual,
 }: OrderReceivedData) {
   return (
@@ -37,14 +35,17 @@ export default function OrderReceived({
         {items.map((item, index) => (
           <li key={index}>
             {item.quantity} × {item.name}
-            {item.flavour ? ` (${item.flavour})` : ""}: {formatMoney(item.lineTotalCents)}
+            {item.flavour ? ` (${item.flavour})` : ""}: {formatEmailMoney(item.lineTotalCents)}
           </li>
         ))}
       </ul>
 
-      <p>Subtotal: {formatMoney(subtotalCents)}</p>
+      <p>Subtotal: {formatEmailMoney(subtotalCents)}</p>
+      <p style={{ margin: "0 0 4px" }}>
+        <strong>{`Total: ${formatEmailMoney(totalCents)}`}</strong>
+      </p>
       <p>
-        <strong>{`Total: ${formatMoney(totalCents)}`}</strong>
+        <em>Please use your order number {orderNumber} as the payment reference.</em>
       </p>
       {fulfilment === "delivery" && !manual && (
         <p>
@@ -53,20 +54,7 @@ export default function OrderReceived({
         </p>
       )}
 
-      <p>
-        <strong>Pay by bank transfer</strong>
-      </p>
-      <ul style={{ paddingLeft: 20 }}>
-        <li>Bank: {bank.bank}</li>
-        <li>Account name: {bank.account_name}</li>
-        <li>Account type: {bank.account_type}</li>
-        <li>Transit: {bank.transit}</li>
-        <li>Account # (from Scotiabank): {bank.account_no_same_bank}</li>
-        <li>Account # (from another bank): {bank.account_no_other_bank}</li>
-      </ul>
-      <p>Please use your order number {orderNumber} as the payment reference.</p>
-
-      <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
+      <EmailButton href={`${siteUrl()}/order/${token}`}>Click to pay and upload receipt</EmailButton>
     </EmailLayout>
   );
 }

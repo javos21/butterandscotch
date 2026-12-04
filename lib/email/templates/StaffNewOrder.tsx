@@ -1,6 +1,5 @@
-import { EmailButton, EmailLayout } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, formatEmailMoney } from "@/lib/email/layout";
 import type { StaffNewOrderData } from "@/lib/email/types";
-import { formatMoney } from "@/lib/money";
 
 export default function StaffNewOrder({
   orderNumber,
@@ -22,7 +21,7 @@ export default function StaffNewOrder({
         <li>WhatsApp: {phone}</li>
         <li>Date: {fulfilDate}</li>
         {pickupLocation ? <li>Pickup location: {pickupLocation}</li> : null}
-        <li>Total: {formatMoney(totalCents)}</li>
+        <li>Total: {formatEmailMoney(totalCents)}</li>
       </ul>
       <EmailButton href={adminUrl}>Open the order</EmailButton>
     </EmailLayout>

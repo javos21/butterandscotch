@@ -177,8 +177,8 @@ export function DateCalendar({
             </a>
           ) : (
             "WhatsApp us"
-          )}
-          .
+          )}{" "}
+          to see if it is possible.
         </p>
       )}
 

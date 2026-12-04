@@ -24,7 +24,7 @@ test("pickup order to proof", async ({ page }) => {
   await page.getByRole("button", { name: "Place Order" }).click();
 
   await expect(page).toHaveURL(/\/order\//);
-  await expect(page.getByText("Your order is not confirmed until we have received and approved your payment.")).toBeVisible();
+  await expect(page.getByText("Thank you for your order! Just remember, your order is not confirmed until we receive and verify your payment.")).toBeVisible();
   await expect(page.getByText("650.00").first()).toBeVisible();
 
   await page.getByLabel("Payment receipt").setInputFiles(RECEIPT);
@@ -46,7 +46,9 @@ test("lead time days cannot be picked", async ({ page }) => {
   // Too-soon days use aria-disabled so they stay tappable for the lead-time note; Playwright
   // treats aria-disabled as not enabled, so the click is forced.
   await todayCell.click({ force: true });
-  await expect(page.getByText("We need 5 days to bake this fresh")).toBeVisible();
+  await expect(page.getByText("We need 5 days to bake this fresh")).toContainText(
+    "need it sooner? WhatsApp us to see if it is possible.",
+  );
 
   await fillContact(page);
   await page.getByLabel("Pickup location").selectOption("West");
@@ -67,6 +69,10 @@ test("a delivery order shows the delivery note and no fee", async ({ page }) => 
   await fillContact(page);
   await page.getByLabel("Delivery", { exact: true }).check();
   await page.getByLabel("Delivery address").fill("1 Test Street, Port of Spain");
+  await expect(page.getByText("We work with a third-party delivery company")).toBeVisible();
+  await page.getByText("Get delivery estimate").click();
+  await expect(page.getByRole("row", { name: /Port of Spain.*\$30\.00/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "here", exact: true })).toHaveAttribute("href", "https://odeliver.org/pricing");
   await page.locator('[data-state="available"]').first().click();
   await acceptPolicyAndAllergies(page);
   await page.getByRole("button", { name: "Place Order" }).click();
@@ -114,7 +120,7 @@ test.describe("no horizontal scroll at 375px", () => {
     await page.getByRole("button", { name: "Place Order" }).click();
 
     await expect(page).toHaveURL(/\/order\//);
-    await expect(page.getByText("Your order is not confirmed until we have received and approved your payment.")).toBeVisible();
+    await expect(page.getByText("Thank you for your order! Just remember, your order is not confirmed until we receive and verify your payment.")).toBeVisible();
     await expectFitsWidth(page, "order page");
   });
 });

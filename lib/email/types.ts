@@ -1,4 +1,3 @@
-import type { BankDetails } from "@/lib/types";
 
 export type OrderReceivedData = {
   orderNumber: string;
@@ -14,8 +13,6 @@ export type OrderReceivedData = {
   /** Items only. Delivery is paid separately, on delivery. */
   totalCents: number;
   fulfilment: "pickup" | "delivery";
-  /** Bank details to pay into. */
-  bank: BankDetails;
   /** Set for orders staff created by hand. Any delivery charge is already a line, so no delivery paragraph. */
   manual?: boolean;
 };

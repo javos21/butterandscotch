@@ -1,6 +1,5 @@
-import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, formatEmailMoney, siteUrl } from "@/lib/email/layout";
 import type { ProofRejectedData } from "@/lib/email/types";
-import { formatMoney } from "@/lib/money";
 
 export default function ProofRejected({
   orderNumber,
@@ -13,7 +12,7 @@ export default function ProofRejected({
     <EmailLayout>
       <p>Hi {customerName},</p>
       <p>
-        We could not confirm the payment proof for order {orderNumber} ({formatMoney(totalCents)}).
+        We could not confirm the payment proof for order {orderNumber} ({formatEmailMoney(totalCents)}).
       </p>
       <p>
         <strong>Reason:</strong> {reason}

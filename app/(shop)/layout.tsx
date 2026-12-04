@@ -18,7 +18,7 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
       <div className="flex flex-1 flex-col bg-cream">
         <SiteHeader whatsappHref={whatsappHref} />
         <div className="flex-1">{children}</div>
-        <SiteFooter />
+        <SiteFooter whatsappHref={whatsappHref} />
       </div>
       <Toaster position="top-center" />
     </CartProvider>

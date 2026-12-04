@@ -99,14 +99,6 @@ describe("consoleProvider", () => {
 describe("order emails", () => {
   const SITE = "https://shop.test";
   const TOKEN = "tok-abc123";
-  const bank = {
-    bank: "Sample Bank",
-    account_name: "Butter and Scotch Ltd",
-    account_type: "Chequing",
-    transit: "00100",
-    account_no_same_bank: "1234567",
-    account_no_other_bank: "7654321",
-  };
 
   function recordingProvider() {
     const sent: { to: string; subject: string; html: string }[] = [];
@@ -128,7 +120,7 @@ describe("order emails", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", SITE);
   });
 
-  test("order_received asks for payment, shows bank details and links to the order", async () => {
+  test("order_received asks for payment and links to the order to pay", async () => {
     const { sent, provider } = recordingProvider();
 
     const result = await sendTemplate(deps(provider), {
@@ -143,7 +135,6 @@ describe("order emails", () => {
         subtotalCents: 60000,
         totalCents: 60000,
         fulfilment: "pickup",
-        bank,
       },
     });
 
@@ -151,13 +142,14 @@ describe("order emails", () => {
     expect(sent).toHaveLength(1);
     expect(sent[0].subject).toBe("Order BS-0007 received — awaiting payment");
     expect(sent[0].html).toContain("ORDER IS NOT CONFIRMED UNTIL PAYMENT IS MADE");
-    // The notice sits near the top, before the bank details.
-    expect(sent[0].html.indexOf("ORDER IS NOT CONFIRMED")).toBeLessThan(sent[0].html.indexOf("Pay by bank transfer"));
-    expect(sent[0].html).toContain("Sample Bank");
+    // The notice sits near the top, before the items.
+    expect(sent[0].html.indexOf("ORDER IS NOT CONFIRMED")).toBeLessThan(sent[0].html.indexOf("Red Velvet"));
     expect(sent[0].html).toContain(`${SITE}/order/${TOKEN}`);
+    expect(sent[0].html).toContain("Click to pay and upload receipt");
+    expect(sent[0].html).not.toContain("View your order");
   });
 
-  test("order_received for a delivery order shows the delivery note and bank details", async () => {
+  test("order_received for a delivery order shows the delivery note", async () => {
     const { sent, provider } = recordingProvider();
 
     await sendTemplate(deps(provider), {
@@ -172,15 +164,13 @@ describe("order emails", () => {
         subtotalCents: 60000,
         totalCents: 60000,
         fulfilment: "delivery",
-        bank,
       },
     });
 
     expect(sent[0].subject).toBe("Order BS-0011 received — awaiting payment");
-    expect(sent[0].html).toContain("Total: 600.00");
+    expect(sent[0].html).toContain("Total: $600.00");
     expect(sent[0].html).toContain("Once your order is confirmed we will contact you with your total delivery amount.");
     expect(sent[0].html).toContain("Delivery can be paid via cash or card upon delivery.");
-    expect(sent[0].html).toContain("Sample Bank");
     expect(sent[0].html).not.toContain("quote");
   });
 
@@ -199,16 +189,15 @@ describe("order emails", () => {
         subtotalCents: 60000,
         totalCents: 60000,
         fulfilment: "pickup",
-        bank,
       },
     });
 
-    expect(sent[0].html).toContain("Total: 600.00</strong>");
+    expect(sent[0].html).toContain("Total: $600.00</strong>");
     expect(sent[0].html).not.toContain("+ delivery");
     expect(sent[0].html).not.toContain("Once your order is confirmed we will contact you");
   });
 
-  test("order_received names the bank account numbers the way the order page does", async () => {
+  test("order_received shows dollar prices, an italic payment reference under the total, and no bank details", async () => {
     const { sent, provider } = recordingProvider();
 
     await sendTemplate(deps(provider), {
@@ -223,13 +212,18 @@ describe("order emails", () => {
         subtotalCents: 30000,
         totalCents: 30000,
         fulfilment: "pickup",
-        bank,
       },
     });
 
-    expect(sent[0].html).toContain("Account # (from Scotiabank)");
-    expect(sent[0].html).toContain("Account # (from another bank)");
-    expect(sent[0].html).not.toContain("Account number (same bank)");
+    // React marks text boundaries with <!-- -->; drop them to read the text as a client shows it.
+    const html = sent[0].html.replaceAll("<!-- -->", "");
+    expect(html).toContain("Red Velvet: $300.00");
+    expect(html).toContain("Subtotal: $300.00");
+    expect(html).toContain("<em>Please use your order number BS-0013 as the payment reference.</em>");
+    expect(html.indexOf("Total: $300.00")).toBeLessThan(html.indexOf("payment reference"));
+    expect(html.indexOf("payment reference")).toBeLessThan(html.indexOf("Click to pay and upload receipt"));
+    expect(html).not.toContain("Pay by bank transfer");
+    expect(html).not.toContain("Account #");
   });
 
   test("order_links shows each fulfilment date in words, not as ISO", async () => {

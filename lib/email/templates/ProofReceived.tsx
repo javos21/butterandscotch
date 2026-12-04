@@ -1,6 +1,5 @@
-import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, formatEmailMoney, siteUrl } from "@/lib/email/layout";
 import type { ProofReceivedData } from "@/lib/email/types";
-import { formatMoney } from "@/lib/money";
 
 export default function ProofReceived({
   orderNumber,
@@ -12,7 +11,7 @@ export default function ProofReceived({
     <EmailLayout>
       <p>Hi {customerName},</p>
       <p>
-        Thank you. We received your payment proof for order {orderNumber} ({formatMoney(totalCents)}).
+        Thank you. We received your payment proof for order {orderNumber} ({formatEmailMoney(totalCents)}).
       </p>
       <p>
         Our team will check it against your bank transfer. Once they do, your order is confirmed

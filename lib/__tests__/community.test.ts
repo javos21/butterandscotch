@@ -49,7 +49,7 @@ describe("joinCommunity", () => {
 
   test("the shown text is the subtext under the footer box", () => {
     expect(COMMUNITY_CONSENT_TEXT).toBe(
-      "be the first to know about special offers, flash sales, new items & more",
+      "Be the first to know about special offers, flash sales, new items & more.",
     );
   });
 

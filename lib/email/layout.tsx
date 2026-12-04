@@ -1,5 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Body, Button, Container, Head, Html, Img, Section } from "@react-email/components";
+import { formatMoney } from "@/lib/money";
+
+/** Cents as "$300.00". Emails always show the dollar sign, unlike the storefront. */
+export function formatEmailMoney(cents: number): string {
+  return `$${formatMoney(cents)}`;
+}
 
 let siteUrlMissingLogged = false;
 
