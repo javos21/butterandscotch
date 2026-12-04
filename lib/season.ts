@@ -4,7 +4,7 @@
  */
 export const SEASON = {
   festive: true,
-  heroTitle: "T'is the season to treat yourself",
+  heroTitle: " 'Tis the season to treat yourself!",
 } as const;
 
 export const YEAR_ROUND = {
