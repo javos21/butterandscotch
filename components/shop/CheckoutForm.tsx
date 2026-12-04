@@ -32,7 +32,7 @@ const ALLERGY_DISCLAIMER =
   "Our kitchen is not allergen free. If you have severe allergies, please contact us before placing your order.";
 const CONFIRMATION_LINE = "Your order will only be confirmed after proof of payment is received.";
 const PAYMENT_POLICY_NOTE =
-  "We want to ensure you get your treats for when you need them, so don't forget that your order is only confirmed once proof of payment is received and confirmed. Orders need a 5 day lead time.";
+  "We want to ensure you get your treats for when you need them, so don't forget that your order is only confirmed once proof of payment is received and verified. Orders need a 5 day lead time.";
 
 export type CheckoutFormProps = {
   leadDays: number;

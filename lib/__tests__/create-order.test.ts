@@ -223,7 +223,7 @@ describe("createOrder", () => {
     const [order] = insertOrder.mock.calls[0];
     expect(order).toMatchObject({
       broadcast_opt_in: true,
-      broadcastConsentText: "Opt in to our WhatsApp broadcast for offers",
+      broadcastConsentText: "Opt-in to our WhatsApp broadcast list for special offers, flash sales and more.",
     });
   });
 
