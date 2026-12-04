@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
 import { placeOrderAction } from "@/app/(shop)/checkout/actions";
 import { useCart } from "@/components/shop/CartProvider";
 import { DateCalendar, ORDERS_CLOSED_MESSAGE } from "@/components/shop/DateCalendar";
@@ -20,14 +21,17 @@ import { formatMoney } from "@/lib/money";
 import { waLink } from "@/lib/phone";
 import { randomId } from "@/lib/uuid";
 import { PICKUP_LOCATIONS, checkoutFieldError, fullName, type CheckoutField } from "@/lib/validation";
-import { deliveryFeeSentence, ODELIVER_FEE_URL } from "@/lib/checkout-copy";
+import {
+  DELIVERY_ESTIMATES,
+  deliveryFeeSentence,
+  ODELIVER_FEE_URL,
+  THIRD_PARTY_DELIVERY_NOTE,
+} from "@/lib/checkout-copy";
 
 const feeSentence = deliveryFeeSentence(ODELIVER_FEE_URL);
 
 const PICKUP_NOTE =
   "You will be contacted for more information about collection once your order is confirmed.";
-const DELIVERY_NOTE =
-  "Once your order is confirmed we will contact you with your total delivery amount. Delivery can be paid via cash or card upon delivery.";
 const ALLERGY_DISCLAIMER =
   "Our kitchen is not allergen free. If you have severe allergies, please contact us before placing your order.";
 const CONFIRMATION_LINE = "Your order will only be confirmed after proof of payment is received.";
@@ -329,10 +333,38 @@ export function CheckoutForm({
               <Textarea id="address" name="address" required aria-invalid={!!errors.address} value={address} onChange={(e) => setAddress(e.target.value)} />
               <FieldError message={errors.address} />
             </div>
+            <p className="text-sm italic text-muted-foreground">{THIRD_PARTY_DELIVERY_NOTE}</p>
+            <details className="group rounded-[14px] border border-olive-line bg-cream">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-4 text-[0.9375rem] font-bold text-olive-ink [&::-webkit-details-marker]:hidden">
+                Get delivery estimate
+                <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+              </summary>
+              <table className="w-full border-t border-olive-line text-left text-sm text-olive-ink">
+                <thead>
+                  <tr>
+                    <th scope="col" className="px-4 py-2 font-bold">Area</th>
+                    <th scope="col" className="px-4 py-2 text-right font-bold">Estimate</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {DELIVERY_ESTIMATES.map(({ feeCents, areas }) => (
+                    <tr key={feeCents} className="border-t border-olive-line align-top">
+                      <td className="px-4 py-2">{areas.join(", ")}</td>
+                      <td className="whitespace-nowrap px-4 py-2 text-right font-bold">{checkoutMoney(feeCents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
             <p className="text-sm italic text-muted-foreground">
               {feeSentence.lead}
               {feeSentence.link ? (
-                <a href={feeSentence.link.href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                <a
+                  href={feeSentence.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-bold text-crimson underline underline-offset-4 hover:text-crimson-deep"
+                >
                   {feeSentence.link.text}
                 </a>
               ) : (
@@ -340,7 +372,6 @@ export function CheckoutForm({
               )}
               {feeSentence.trail}
             </p>
-            <p className="text-sm italic text-muted-foreground">{DELIVERY_NOTE}</p>
           </div>
         )}
         {errors.fulfilment && (

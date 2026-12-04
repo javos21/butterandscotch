@@ -69,6 +69,10 @@ test("a delivery order shows the delivery note and no fee", async ({ page }) => 
   await fillContact(page);
   await page.getByLabel("Delivery", { exact: true }).check();
   await page.getByLabel("Delivery address").fill("1 Test Street, Port of Spain");
+  await expect(page.getByText("We work with a third-party delivery company")).toBeVisible();
+  await page.getByText("Get delivery estimate").click();
+  await expect(page.getByRole("row", { name: /Port of Spain.*\$30\.00/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: "here", exact: true })).toHaveAttribute("href", "https://odeliver.org/pricing");
   await page.locator('[data-state="available"]').first().click();
   await acceptPolicyAndAllergies(page);
   await page.getByRole("button", { name: "Place Order" }).click();
