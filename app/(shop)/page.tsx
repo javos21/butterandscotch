@@ -1,6 +1,7 @@
-import { CalendarCheck, CalendarX, Hourglass, ReceiptText, ShoppingBasket, Truck } from "lucide-react";
+import { CalendarX, Hourglass, Truck } from "lucide-react";
 import { HeroSlideshow } from "@/components/shop/HeroSlideshow";
 import { MenuItemRow } from "@/components/shop/MenuItemRow";
+import { OrderingSteps } from "@/components/shop/OrderingSteps";
 import { WhatsAppIcon } from "@/components/shop/SocialIcons";
 import { formatMonthDay, formatShortMonthDay } from "@/lib/format-date";
 import { getMenu } from "@/lib/data/menu";
@@ -10,12 +11,6 @@ import { waLink } from "@/lib/phone";
 import { SEASON, YEAR_ROUND } from "@/lib/season";
 
 export const dynamic = "force-dynamic";
-
-const ORDER_STEPS = [
-  { icon: ShoppingBasket, label: "Choose your treats" },
-  { icon: CalendarCheck, label: "Pick a date" },
-  { icon: ReceiptText, label: "Pay to confirm" },
-];
 
 /**
  * Home: hero slideshow (when there are photos), one ruled line of key dates and help links,
@@ -103,48 +98,7 @@ export default async function MenuPage() {
       </div>
 
       {settings.store_open ? (
-        <section aria-labelledby="how-heading" className="mx-auto max-w-4xl space-y-5 px-4 pt-12 md:pt-14">
-          <div className="flex items-center gap-4">
-            <span className="h-[1.5px] flex-1 bg-olive" aria-hidden="true" />
-            <h2 id="how-heading" className="text-center font-display text-[clamp(1.5rem,5vw,2.25rem)] leading-[1.1] text-crimson-deep">
-              Ordering made easy
-            </h2>
-            <span className="h-[1.5px] flex-1 bg-olive" aria-hidden="true" />
-          </div>
-          <ol className="grid grid-cols-3 gap-3 sm:gap-6">
-            {ORDER_STEPS.map(({ icon: Icon, label }, index) => (
-              <li key={label} className="flex flex-col items-center gap-2 text-center">
-                <span className="flex size-10 items-center justify-center rounded-full bg-crimson text-lg font-extrabold text-cream">
-                  {index + 1}
-                </span>
-                <Icon className="size-11 text-olive sm:size-14" strokeWidth={1.5} aria-hidden="true" />
-                <span className="text-base font-bold leading-tight text-olive-ink sm:text-xl">{label}</span>
-              </li>
-            ))}
-          </ol>
-          <div className="mx-auto max-w-2xl space-y-2 text-center text-[0.9375rem] text-olive-ink">
-            <p>
-              We want to ensure you get your treats for when you need them, so don&rsquo;t forget that your order is only
-              confirmed once proof of payment is received, and confirmed orders need a {leadDays} day lead time.
-            </p>
-            <p>
-              If you have gifting questions, catering needs, specific requests or dietary requirements,{" "}
-              {questionsHref ? (
-                <a
-                  href={questionsHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
-                >
-                  reach out to us
-                </a>
-              ) : (
-                "reach out to us"
-              )}{" "}
-              before you order.
-            </p>
-          </div>
-        </section>
+        <OrderingSteps leadDays={leadDays} questionsHref={questionsHref} />
       ) : null}
 
       {settings.store_open ? (
