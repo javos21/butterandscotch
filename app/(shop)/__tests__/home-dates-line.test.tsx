@@ -40,11 +40,35 @@ describe("home page dates line", () => {
     expect(html).toContain("Last day for delivery/pickup December 23rd");
   });
 
-  it("drops the old panels and keeps Find my order out of the line", async () => {
+  it("keeps Find my order off the home page", async () => {
     const html = await renderHome();
 
-    expect(html).not.toContain("Ordering made easy");
     expect(html).not.toContain("Find my order");
+  });
+
+  it("explains how ordering works between the dates line and the menu", async () => {
+    const html = await renderHome();
+    const text = html.replace(/<[^>]+>/g, "");
+
+    const dates = html.indexOf('aria-label="Key dates"');
+    const how = html.indexOf("Ordering made easy");
+    const menu = html.indexOf('id="menu"');
+    expect(dates).toBeGreaterThan(-1);
+    expect(how).toBeGreaterThan(dates);
+    expect(menu).toBeGreaterThan(how);
+
+    expect(text).toContain("Choose your treats");
+    expect(text).toContain("Pick a date");
+    expect(text).toContain("Pay to confirm");
+    expect(text).not.toContain("Choose your bakes");
+    expect(text).not.toContain("Delivery fee included");
+    expect(text).toContain(
+      "your order is only confirmed once proof of payment is received, and confirmed orders need a 5 day lead time.",
+    );
+    expect(text).toContain(
+      "If you have gifting questions, catering needs, specific requests or dietary requirements, reach out to us before you order.",
+    );
+    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>reach out to us<\/a>/);
   });
 
   it("links gifting or catering to WhatsApp", async () => {
