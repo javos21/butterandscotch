@@ -23,14 +23,18 @@ export function OrderingSteps({ leadDays, questionsHref }: { leadDays: number; q
       </div>
 
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-3">
-        <ol className="grid grid-cols-3 gap-3 sm:gap-6 md:gap-4">
+        <ol className="mx-auto w-fit md:mx-0">
           {ORDER_STEPS.map(({ icon: Icon, label }, index) => (
-            <li key={label} className="flex flex-col items-center gap-2 text-center">
-              <span className="flex size-10 items-center justify-center rounded-full bg-crimson text-lg font-extrabold text-cream">
+            <li key={label} className="relative flex items-center gap-4 pb-6 last:pb-0">
+              {/* Olive rule joining this number to the next, so the three read as one path. */}
+              {index < ORDER_STEPS.length - 1 ? (
+                <span className="absolute top-10 bottom-0 left-5 w-[1.5px] -translate-x-1/2 bg-olive-line" aria-hidden="true" />
+              ) : null}
+              <span className="relative flex size-10 shrink-0 items-center justify-center rounded-full bg-crimson text-lg font-extrabold text-cream">
                 {index + 1}
               </span>
-              <Icon className="size-11 text-olive sm:size-14 md:size-12" strokeWidth={1.5} aria-hidden="true" />
-              <span className="text-base font-bold leading-tight text-olive-ink sm:text-xl md:text-lg">{label}</span>
+              <Icon className="size-9 shrink-0 text-olive" strokeWidth={1.5} aria-hidden="true" />
+              <span className="text-lg font-bold leading-tight text-olive-ink sm:text-xl">{label}</span>
             </li>
           ))}
         </ol>
