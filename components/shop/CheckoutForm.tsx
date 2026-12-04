@@ -100,6 +100,7 @@ export function CheckoutForm({
   const [acceptPolicy, setAcceptPolicy] = useState(false);
 
   const whatsappHref = waLink(whatsappNumber);
+  const requestsHref = waLink(whatsappNumber, "Hi! I have a special request or dietary concern before I order.");
 
   if (lines.length === 0 && !placed) {
     return (
@@ -389,6 +390,22 @@ export function CheckoutForm({
         <div className="space-y-2">
           <Label htmlFor="allergies">Allergies or dietary needs</Label>
           <p className="text-sm text-muted-foreground">{ALLERGY_DISCLAIMER}</p>
+          <p className="text-sm text-muted-foreground">
+            Any special requests or dietary concerns? Make sure you{" "}
+            {requestsHref ? (
+              <a
+                href={requestsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
+              >
+                contact us on WhatsApp
+              </a>
+            ) : (
+              "contact us"
+            )}{" "}
+            first to ensure we can fulfil it.
+          </p>
           <Textarea
             id="allergies"
             name="allergies"
