@@ -35,15 +35,6 @@ function recordingEmail() {
   return { sent, logs, email };
 }
 
-const BANK = {
-  bank: "Scotiabank",
-  account_name: "Butter & Scotch",
-  account_type: "Savings",
-  transit: "00000",
-  account_no_same_bank: "123",
-  account_no_other_bank: "456",
-};
-
 function createRepo() {
   const inserted: { order: NewManualOrder; lines: { description: string; quantity: number; amountCents: number }[] }[] = [];
   const events: { kind: string; detail: Record<string, unknown> }[] = [];
@@ -57,9 +48,6 @@ function createRepo() {
     },
     async addEvent(_orderId, kind, detail) {
       events.push({ kind, detail });
-    },
-    async getBank() {
-      return BANK;
     },
   };
   return { repo, inserted, events };

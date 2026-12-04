@@ -1,6 +1,5 @@
-import { EmailButton, EmailLayout, siteUrl } from "@/lib/email/layout";
+import { EmailButton, EmailLayout, formatEmailMoney, siteUrl } from "@/lib/email/layout";
 import { formatFulfilDate } from "@/lib/format-date";
-import { formatMoney } from "@/lib/money";
 import type { OrderConfirmedData } from "@/lib/email/types";
 
 export default function OrderConfirmed({
@@ -21,7 +20,7 @@ export default function OrderConfirmed({
       <p>
         {fulfilment === "pickup" ? "Pickup" : "Delivery"}: {formatFulfilDate(fulfilDate)}
       </p>
-      <p>Total paid: {formatMoney(totalCents)}</p>
+      <p>Total paid: {formatEmailMoney(totalCents)}</p>
       <EmailButton href={`${siteUrl()}/order/${token}`}>View your order</EmailButton>
     </EmailLayout>
   );

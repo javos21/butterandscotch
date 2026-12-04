@@ -267,7 +267,6 @@ export async function createOrder(
           fulfilment: checkout.fulfilment.type,
           subtotalCents,
           totalCents,
-          bank: settings.bank_details,
         },
       }),
     ];

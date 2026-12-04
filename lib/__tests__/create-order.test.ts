@@ -183,7 +183,7 @@ describe("createOrder", () => {
     ]);
     const customer = sent.find((msg) => msg.to === "asha@example.test");
     expect(customer?.subject).toBe("Order BS-0001 received — awaiting payment");
-    expect(customer?.html).toContain("Sample Bank");
+    expect(customer?.html).not.toContain("Sample Bank");
   });
 
   test("the pickup location is stored, and notes are not", async () => {
@@ -265,7 +265,7 @@ describe("createOrder", () => {
     expect(order).not.toHaveProperty("delivery_fee_cents");
     const customer = sent.find((msg) => msg.to === "asha@example.test");
     expect(customer?.subject).toBe("Order BS-0001 received — awaiting payment");
-    expect(customer?.html).toContain("Sample Bank");
+    expect(customer?.html).not.toContain("Sample Bank");
     expect(customer?.html).toContain("Once your order is confirmed we will contact you with your total delivery amount.");
     expect(customer?.html).toContain("Delivery can be paid via cash or card upon delivery.");
   });
