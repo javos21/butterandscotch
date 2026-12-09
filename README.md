@@ -3,6 +3,8 @@
 Made-to-order bakes from Butter & Scotch, Trinidad. Customers order without an account. Staff
 verify payments and move each order through production from the admin.
 
+Production: <https://butterandscotchbakery.com>
+
 Stack: Next.js 16 (App Router), React 19, Supabase (Postgres, Auth, Storage), Tailwind CSS,
 React Email for templates, Brevo for transactional email.
 
@@ -66,7 +68,7 @@ Sign-up is disabled in `supabase/config.toml` (`enable_signup = false`). After c
 
 - [ ] Create the Supabase cloud project and run `npx supabase db push`.
 - [ ] Create the Render web service and set the environment variables from `.env.example`
-      (Supabase URL and keys, `NEXT_PUBLIC_SITE_URL`).
+      (Supabase URL and keys, `NEXT_PUBLIC_SITE_URL=https://butterandscotchbakery.com`).
 - [ ] Brevo: authenticate the sending domain (DKIM and DMARC DNS records), verify the sender,
       create a transactional API key, and set `EMAIL_PROVIDER=brevo`, `BREVO_API_KEY`,
       `EMAIL_FROM` and `EMAIL_FROM_NAME`.

@@ -126,6 +126,26 @@ export default async function MenuPage() {
               </section>
             ),
           )}
+
+          <aside className="mx-auto max-w-3xl rounded-2xl bg-sage-wash px-6 py-5 text-center text-base leading-relaxed text-olive-ink">
+            <p>
+              Any special requests or dietary concerns make sure you{" "}
+              {questionsHref ? (
+                <a
+                  href={questionsHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 font-bold text-crimson-deep underline underline-offset-2 hover:text-crimson"
+                >
+                  <WhatsAppIcon className="size-4" />
+                  contact us
+                </a>
+              ) : (
+                "contact us"
+              )}{" "}
+              first to ensure we can fulfill it.
+            </p>
+          </aside>
         </div>
       ) : null}
     </main>

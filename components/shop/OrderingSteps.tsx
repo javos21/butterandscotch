@@ -42,7 +42,7 @@ export function OrderingSteps({ leadDays, questionsHref }: { leadDays: number; q
         <div className="space-y-3 text-center text-[0.9375rem] leading-relaxed text-olive-ink md:text-left lg:col-start-3">
           <p>
             We want to ensure you get your treats for when you need them, so don&rsquo;t forget that your order is only
-            confirmed once proof of payment is received, and confirmed orders need a {leadDays} day lead time.
+            confirmed once proof of payment is received and confirmed. Orders need a {leadDays} day lead time.
           </p>
           <p>
             If you have gifting questions, catering needs, specific requests or dietary requirements,{" "}

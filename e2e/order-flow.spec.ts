@@ -43,9 +43,6 @@ test("lead time days cannot be picked", async ({ page }) => {
     await page.getByRole("button", { name: "Previous month" }).click();
   }
   await expect(todayCell).toHaveAttribute("data-state", "too_soon");
-  // Too-soon days use aria-disabled so they stay tappable for the lead-time note; Playwright
-  // treats aria-disabled as not enabled, so the click is forced.
-  await todayCell.click({ force: true });
   await expect(page.getByText("We need 5 days to bake this fresh")).toContainText(
     "need it sooner? WhatsApp us to see if it is possible.",
   );
