@@ -383,6 +383,22 @@ export function CheckoutForm({
 
       <section className="space-y-4 rounded-[22px] border border-olive-line bg-card-cream p-4 sm:p-6">
         <h2 className="font-display text-2xl leading-tight text-crimson-deep">Date</h2>
+        <p className="rounded-2xl bg-sage-wash px-4 py-3 text-base leading-relaxed text-olive-ink">
+          We need {leadDays} days to bake this fresh — need it sooner?{" "}
+          {whatsappHref ? (
+            <a
+              href={whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-bold text-crimson underline underline-offset-2 hover:text-crimson-deep"
+            >
+              WhatsApp us
+            </a>
+          ) : (
+            "WhatsApp us"
+          )}{" "}
+          to see if it is possible.
+        </p>
         <DateCalendar
           today={today}
           leadDays={leadDays}
@@ -394,7 +410,6 @@ export function CheckoutForm({
             setDate(picked);
             setErrors((current) => ({ ...current, date: undefined }));
           }}
-          whatsappHref={whatsappHref}
         />
         {date && <p className="text-sm">Your date: {formatFulfilDate(date)}</p>}
         {errors.date && (

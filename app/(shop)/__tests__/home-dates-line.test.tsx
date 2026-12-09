@@ -63,7 +63,7 @@ describe("home page dates line", () => {
     expect(text).not.toContain("Choose your bakes");
     expect(text).not.toContain("Delivery fee included");
     expect(text).toContain(
-      "your order is only confirmed once proof of payment is received, and confirmed orders need a 5 day lead time.",
+      "your order is only confirmed once proof of payment is received and confirmed. Orders need a 5 day lead time.",
     );
     expect(text).toContain(
       "If you have gifting questions, catering needs, specific requests or dietary requirements, reach out to us before you order.",
@@ -76,6 +76,16 @@ describe("home page dates line", () => {
 
     expect(html.replace(/<[^>]+>/g, "")).toContain("Gifting or catering?");
     expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*WhatsApp us<\/a>/);
+  });
+
+  it("links special requests and dietary concerns to WhatsApp below the menu", async () => {
+    const html = await renderHome();
+    const text = html.replace(/<[^>]+>/g, "");
+
+    expect(text).toContain(
+      "Any special requests or dietary concerns make sure you contact us first to ensure we can fulfill it.",
+    );
+    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*contact us<\/a>/);
   });
 
   it("no hero photos: no hero and no menu button", async () => {

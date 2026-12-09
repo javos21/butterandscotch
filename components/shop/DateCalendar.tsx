@@ -23,7 +23,6 @@ type DateCalendarProps = {
   unavailable: string[];
   value: string | null;
   onChange(date: string): void;
-  whatsappHref: string | null;
   /** Last date an order can be fulfilled (settings.last_fulfilment_date). Later dates cannot be chosen. */
   lastFulfilmentDate: string;
   /** True once ordering has closed (settings.order_close_date has passed). No date can be chosen. */
@@ -58,8 +57,8 @@ const CELL_STYLE: Record<DayState, string> = {
 };
 
 /**
- * Pick a bake date. Only available days can be selected. Tapping a too-soon day shows the
- * lead-time note instead. Dates come from the server, so the calendar makes no booking decisions.
+ * Pick a bake date. Only available days can be selected. Dates come from the server, so the
+ * calendar makes no booking decisions.
  */
 export function DateCalendar({
   today,
@@ -67,7 +66,6 @@ export function DateCalendar({
   unavailable,
   value,
   onChange,
-  whatsappHref,
   lastFulfilmentDate,
   orderingClosed,
 }: DateCalendarProps) {
@@ -77,22 +75,12 @@ export function DateCalendar({
   const lastBookable = lastFulfilmentDate < horizonEnd ? lastFulfilmentDate : horizonEnd;
   const lastMonth = monthStart(lastBookable);
   const [shown, setShown] = useState(() => monthStart(value ?? addDays(today, leadDays)));
-  const [showTooSoon, setShowTooSoon] = useState(false);
   const unavailableSet = useMemo(() => new Set(unavailable), [unavailable]);
 
   const year = Number(shown.slice(0, 4));
   const monthIndex = Number(shown.slice(5, 7)) - 1;
   const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
   const leadingBlanks = new Date(`${shown}T00:00:00Z`).getUTCDay();
-
-  function onTap(iso: string, state: DayState) {
-    if (state === "available") {
-      setShowTooSoon(false);
-      onChange(iso);
-    } else if (state === "too_soon") {
-      setShowTooSoon(true);
-    }
-  }
 
   const cells = [];
   for (let i = 0; i < leadingBlanks; i++) cells.push(<div key={`blank-${i}`} />);
@@ -103,7 +91,6 @@ export function DateCalendar({
     if (isAfterLastFulfilment(iso, lastFulfilmentDate)) state = "beyond";
     else if (orderingClosed && (base === "available" || base === "too_soon")) state = "unavailable";
     const selected = iso === value;
-    const tappable = state === "available" || state === "too_soon";
 
     cells.push(
       <button
@@ -114,9 +101,8 @@ export function DateCalendar({
         data-selected={selected ? "true" : undefined}
         aria-label={`${formatFulfilDate(iso)}${state === "available" ? "" : `, ${state.replace("_", " ")}`}`}
         aria-pressed={state === "available" ? selected : undefined}
-        aria-disabled={state === "too_soon" ? true : undefined}
-        disabled={!tappable}
-        onClick={() => onTap(iso, state)}
+        disabled={state !== "available"}
+        onClick={() => onChange(iso)}
         className={cn(
           "h-10 w-full rounded-md text-sm",
           CELL_STYLE[state],
@@ -167,20 +153,6 @@ export function DateCalendar({
         ))}
       </div>
       <div className="grid grid-cols-7 gap-1">{cells}</div>
-
-      {showTooSoon && (
-        <p role="status" className="text-sm">
-          We need {leadDays} days to bake this fresh — need it sooner?{" "}
-          {whatsappHref ? (
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
-              WhatsApp us
-            </a>
-          ) : (
-            "WhatsApp us"
-          )}{" "}
-          to see if it is possible.
-        </p>
-      )}
 
       <ul className="flex flex-wrap gap-4 text-xs">
         <li className="flex items-center gap-2">
