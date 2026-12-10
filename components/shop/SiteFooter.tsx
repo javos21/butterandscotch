@@ -20,7 +20,7 @@ const SOCIAL_LINK = `inline-flex size-11 items-center justify-center text-olive 
  * Storefront footer, as wide as the menu. Phones: one centred column, brand first, then the
  * community panel. md: two columns. lg: three columns with the middle one blank, the brand block
  * (logo, social and WhatsApp icons, email) at left and the "Join the community" panel at right.
- * A thin rule closes it with the Chaconia Labs credit. The WhatsApp icon
+ * The Chaconia Labs credit closes it. The WhatsApp icon
  * is left out when no number is set, rather than shown broken.
  */
 export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
@@ -65,7 +65,7 @@ export function SiteFooter({ whatsappHref }: { whatsappHref: string | null }) {
         </div>
       </div>
 
-      <p className="mt-12 flex items-center justify-center gap-2 border-t border-olive-line pt-6 text-sm text-olive md:justify-start">
+      <p className="mt-10 flex items-center justify-center gap-2 pt-6 text-sm text-olive md:justify-start">
         Powered by
         <Image src="/brand/chaconia-labs.png" alt="Chaconia Labs" width={360} height={98} className="h-5 w-auto" />
       </p>

@@ -53,7 +53,7 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
   }
 
   return (
-    <article className="flex gap-4 border-b border-olive-line py-6 sm:gap-6 sm:py-9">
+    <article className="flex gap-4 py-5 sm:gap-6 sm:py-6">
       <div className="flex w-28 shrink-0 flex-col items-start gap-1.5 self-start sm:w-40">
         <div
           role={hasPhotos ? "button" : undefined}
@@ -138,7 +138,7 @@ export function MenuItemRow({ item, priority }: { item: Item; priority?: boolean
               type="button"
               onClick={() => setSheetOpen(true)}
               aria-label={`Add ${item.name} to basket`}
-              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-crimson px-3 text-sm font-bold text-cream shadow-[0_4px_12px_rgba(86,0,8,0.16)] transition-colors hover:bg-crimson-deep active:scale-[0.97] sm:px-5"
+              className="flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-crimson px-3 text-sm font-bold text-cream transition-colors hover:bg-crimson-deep active:scale-[0.97] sm:px-5"
             >
               <ShoppingBasket className="size-5 shrink-0 sm:size-4" aria-hidden="true" />
               <span className="hidden sm:inline">Add</span>

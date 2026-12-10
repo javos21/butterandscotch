@@ -13,7 +13,7 @@ import { SEASON, YEAR_ROUND } from "@/lib/season";
 export const dynamic = "force-dynamic";
 
 /**
- * Home: hero slideshow (when there are photos), one ruled line of key dates and help links,
+ * Home: hero slideshow (when there are photos), one cream band of key dates and help links,
  * how ordering works, then the menu.
  */
 export default async function MenuPage() {
@@ -64,8 +64,8 @@ export default async function MenuPage() {
           </p>
         )}
 
-        {/* One ruled line, as wide as the hero and menu: the key dates, then the gifting link. Stacks below lg. */}
-        <div className="mt-6 flex flex-col items-center gap-2 border-y border-olive-line py-3 lg:flex-row lg:justify-between lg:gap-6">
+        {/* One soft cream band, as wide as the hero and menu: the key dates, then the gifting link. Stacks below lg. */}
+        <div className="mt-6 flex flex-col items-center gap-2 rounded-2xl bg-cream-warm px-4 py-3 lg:flex-row lg:justify-between lg:gap-6 lg:px-6">
           <ul aria-label="Key dates" className="grid w-full grid-cols-3 gap-2 lg:flex lg:w-auto lg:gap-6">
             {keyDates.map(({ icon: Icon, value, label, spoken }) => (
               <li key={label} className="flex flex-col items-center text-center lg:flex-row lg:items-center lg:gap-1.5 lg:whitespace-nowrap">
@@ -102,7 +102,7 @@ export default async function MenuPage() {
       ) : null}
 
       {settings.store_open ? (
-        <div id="menu" className="mx-auto max-w-6xl scroll-mt-4 space-y-12 px-4 pt-14 md:pt-16">
+        <div id="menu" className="mx-auto max-w-6xl scroll-mt-4 space-y-16 px-4 pt-16 md:pt-20">
           {festive ? (
             <h2 className="text-center font-display text-[clamp(2rem,6.5vw,3rem)] leading-[1.04] tracking-[-0.01em] text-oxblood">
               Our Christmas Menu
@@ -112,13 +112,13 @@ export default async function MenuPage() {
             section.items.length === 0 ? null : (
               <section key={section.id} aria-labelledby={`section-${section.id}`} className="space-y-5">
                 <div className="flex items-center gap-4">
-                  <span className="h-[1.5px] flex-1 bg-olive" aria-hidden="true" />
-                  <h2 id={`section-${section.id}`} className="text-center font-display text-[clamp(1.5rem,5vw,2rem)] leading-[1.1] text-crimson-deep">
+                  <span className="h-[1.5px] min-w-6 flex-1 bg-olive" aria-hidden="true" />
+                  <h2 id={`section-${section.id}`} className="text-balance text-center font-display text-[clamp(1.5rem,5vw,2rem)] leading-[1.1] text-crimson-deep">
                     {section.name}
                   </h2>
-                  <span className="h-[1.5px] flex-1 bg-olive" aria-hidden="true" />
+                  <span className="h-[1.5px] min-w-6 flex-1 bg-olive" aria-hidden="true" />
                 </div>
-                <div className="grid md:grid-cols-2 md:gap-x-10">
+                <div className="mx-auto grid max-w-2xl lg:max-w-none lg:grid-cols-2 lg:gap-x-12">
                   {section.items.map((item) => (
                     <MenuItemRow key={item.id} item={item} priority={cardIndex++ < 2} />
                   ))}
@@ -127,25 +127,6 @@ export default async function MenuPage() {
             ),
           )}
 
-          <aside className="mx-auto max-w-3xl rounded-2xl bg-sage-wash px-6 py-5 text-center text-base leading-relaxed text-olive-ink">
-            <p>
-              Any special requests or dietary concerns make sure you{" "}
-              {questionsHref ? (
-                <a
-                  href={questionsHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-bold text-crimson-deep underline underline-offset-2 hover:text-crimson"
-                >
-                  <WhatsAppIcon className="size-4" />
-                  contact us
-                </a>
-              ) : (
-                "contact us"
-              )}{" "}
-              first to ensure we can fulfill it.
-            </p>
-          </aside>
         </div>
       ) : null}
     </main>
