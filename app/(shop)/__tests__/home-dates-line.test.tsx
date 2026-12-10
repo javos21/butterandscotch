@@ -68,7 +68,7 @@ describe("home page dates line", () => {
     expect(text).toContain(
       "If you have gifting questions, catering needs, specific requests or dietary requirements, reach out to us before you order.",
     );
-    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>reach out to us<\/a>/);
+    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*reach out to us<\/a>/);
   });
 
   it("links gifting or catering to WhatsApp", async () => {
@@ -78,14 +78,11 @@ describe("home page dates line", () => {
     expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*WhatsApp us<\/a>/);
   });
 
-  it("links special requests and dietary concerns to WhatsApp below the menu", async () => {
+  it("no longer repeats the special requests note below the menu", async () => {
     const html = await renderHome();
     const text = html.replace(/<[^>]+>/g, "");
 
-    expect(text).toContain(
-      "Any special requests or dietary concerns make sure you contact us first to ensure we can fulfill it.",
-    );
-    expect(html).toMatch(/<a [^>]*href="https:\/\/wa\.me\/18681234567[^"]*"[^>]*>.*contact us<\/a>/);
+    expect(text).not.toContain("Any special requests or dietary concerns");
   });
 
   it("no hero photos: no hero and no menu button", async () => {
